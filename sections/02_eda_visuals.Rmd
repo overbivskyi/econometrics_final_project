@@ -17,17 +17,38 @@ Rules:
 ## Distribution of price
 
 ```{r m3-price-hist}
+ggplot(df_clean, aes(x = ln_price)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 30) +
+  geom_density(linewidth = 1) +
+  labs(title = "Distribution of log price",
+       x = "ln(Price, euros)", y = "Density")
 
 ```
 
 ## Key regressors
 
 ```{r m3-scatter}
+df_clean %>%
+  select(ln_price, Ram, CPU_freq, ScreenW, Weight) %>%
+  pivot_longer(-ln_price, names_to = "regressor", values_to = "value") %>%
+  ggplot(aes(x = value, y = ln_price)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ regressor, scales = "free_x") +
+  labs(title = "ln(Price) vs key regressors", x = NULL, y = "ln(Price, euros)")
 
 ```
 
 ## Correlation matrix
 
 ```{r m3-corr}
+num_vars <- df_clean %>%
+  select(ln_price, Ram, CPU_freq, ScreenW, ScreenH, Weight,
+         Inches, PrimaryStorage, SecondaryStorage)
+
+cor_mat <- round(cor(num_vars, use = "complete.obs"), 2)
+cor_mat
+
+corrplot(cor_mat, method = "color", type = "upper",addCoef.col = "black",number.cex = 0.7)
 
 ```
