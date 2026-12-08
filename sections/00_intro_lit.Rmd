@@ -1,0 +1,22 @@
+<!--
+Module 1. Introduction and Literature Review
+Owner: Yelyzaveta. Only the owner edits this file.
+No YAML header in this file. It is a child of main_report.Rmd.
+-->
+
+# Introduction
+
+Write the relevance of the topic, the research question and the structure of the report here.
+
+## Hypotheses
+
+| Variable | Expected sign | Reason |
+|---|---|---|
+| Ram | | |
+| Inches | | |
+| Weight | | |
+| ScreenW | | |
+
+# Literature Review
+
+Write the hedonic pricing model (Rosen, 1974) and previous empirical studies of the laptop market here.
