@@ -1,4 +1,16 @@
-.Rproj.user
+# RStudio and R session files
 .Rhistory
 .RData
 .Ruserdata
+.Rproj.user/
+
+# Knit output - commit only the final version, see README
+*.html
+*.knit.md
+*.utf8.md
+*_cache/
+*_files/
+
+# macOS and Windows system files
+.DS_Store
+Thumbs.db
