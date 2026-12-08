@@ -1,0 +1,51 @@
+---
+title: "Hedonic Pricing of Laptops: The Effect of Technical Characteristics on Price"
+author: "Yelyzaveta Sholomova, Mariia Karas, Volodymyr Komzol, Vladyslav Yakovliev, Anastasiia Perunova, Oleh Verbivskyi"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    number_sections: true
+---
+
+<!--
+Main file of the report. Owner: Oleh.
+Do not write analysis here. Each module lives in its own file in sections/.
+Knit this file to build the full report from zero.
+-->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+
+# All packages are loaded here and only here.
+# If you need a new package, tell Oleh in the group chat.
+library(tidyverse)
+library(here)
+library(lmtest)
+library(sandwich)
+library(car)
+library(modelsummary)
+```
+
+```{r, child = here::here("sections", "00_intro_lit.Rmd")}
+```
+
+```{r, child = here::here("sections", "01_data_cleaning.Rmd")}
+```
+
+```{r, child = here::here("sections", "02_eda_visuals.Rmd")}
+```
+
+```{r, child = here::here("sections", "03_ols_models.Rmd")}
+```
+
+```{r, child = here::here("sections", "04_diagnostics_robust.Rmd")}
+```
+
+```{r, child = here::here("sections", "05_conclusion.Rmd")}
+```
+
+# Appendices
+
+```{r, child = here::here("appendix", "ai_log.Rmd")}
+```
