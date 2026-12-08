@@ -1,0 +1,33 @@
+<!--
+Module 3. Visualisation and correlation analysis
+Owner: Volodymyr. Only the owner edits this file.
+No YAML header in this file. It is a child of main_report.Rmd.
+
+Input: df_clean (from 01_data_cleaning.Rmd).
+To work on this file alone: open 01_data_cleaning.Rmd and click Run All first.
+
+Rules:
+  - Name every chunk with the prefix "m3-".
+  - Name temporary objects with the prefix "eda_".
+  - Do not overwrite df_clean.
+-->
+
+# Exploratory Data Analysis
+
+## Distribution of price
+
+```{r m3-price-hist}
+
+```
+
+## Key regressors
+
+```{r m3-scatter}
+
+```
+
+## Correlation matrix
+
+```{r m3-corr}
+
+```
