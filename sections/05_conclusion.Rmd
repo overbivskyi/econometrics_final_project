@@ -1,0 +1,9 @@
+<!--
+Module 1. Conclusion
+Owner: Yelyzaveta. Only the owner edits this file.
+No YAML header in this file. It is a child of main_report.Rmd.
+-->
+
+# Conclusion
+
+Write the answer to the research question and the practical conclusions here.
