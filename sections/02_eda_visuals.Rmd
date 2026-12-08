@@ -17,17 +17,67 @@ Rules:
 ## Distribution of price
 
 ```{r m3-price-hist}
+ggplot(df_clean, aes(x = Price_euros)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  labs(title = "Distribution of price", x = "Price, euros")
 
+ggplot(df_clean, aes(x = ln_price)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  labs(title = "Distribution of log price", x = "ln(price)")
 ```
 
 ## Key regressors
 
 ```{r m3-scatter}
+ggplot(df_clean, aes(x = Ram, y = ln_price)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(title = "ln_price vs Ram")
 
+ggplot(df_clean, aes(x = Inches, y = ln_price)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(title = "ln_price vs Inches")
+
+ggplot(df_clean, aes(x = Weight, y = ln_price)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(title = "ln_price vs Weight")
+
+ggplot(df_clean, aes(x = ScreenW, y = ln_price)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(title = "ln_price vs ScreenW")
+
+```
+## Box plots
+
+```{r m3-boxplots}
+ggplot(df_clean, aes(x = TypeName, y = ln_price)) +
+  geom_boxplot() +
+  coord_flip() +
+  labs(title = "ln_price by laptop type")
+
+ggplot(df_clean, aes(x = Company, y = ln_price)) +
+  geom_boxplot() +
+  coord_flip() +
+  labs(title = "ln_price by brand")
 ```
 
 ## Correlation matrix
 
 ```{r m3-corr}
+num_vars <- df_clean[, c("ln_price", "Ram", "Inches", "Weight", "ScreenW", "ScreenH")]
 
+cor_matrix <- round(cor(num_vars), 2)
+cor_matrix
+
+
+corrplot(cor_matrix, method = "color", addCoef.col = "black")
+```
+## Initial VIF
+
+```{r m3-vif}
+model <- lm(ln_price ~ Ram + Inches + Weight + ScreenW + ScreenH, data = df_clean)
+vif(model)
 ```
