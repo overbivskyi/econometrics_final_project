@@ -1,0 +1,32 @@
+<!--
+Module 2. Data cleaning and descriptive statistics
+Owner: Mariia. Only the owner edits this file.
+No YAML header in this file. It is a child of main_report.Rmd.
+
+Objects this file must create (object contract):
+  df_raw    - raw data, read from data/laptop_prices.csv
+  df_clean  - cleaned data, used by all later modules
+  ln_price  - column in df_clean, log(Price_euros)
+
+Rules:
+  - Name every chunk with the prefix "m2-".
+  - Name temporary objects with the prefix "clean_".
+  - Do not change data/laptop_prices.csv by hand.
+-->
+
+# Data
+
+```{r m2-load}
+df_raw <- read.csv(here::here("data", "laptop_prices.csv"))
+```
+
+```{r m2-clean}
+df_clean <- df_raw |>
+  mutate(ln_price = log(Price_euros))
+```
+
+## Descriptive statistics
+
+```{r m2-descriptives}
+
+```
