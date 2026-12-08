@@ -1,0 +1,34 @@
+<!--
+Module 4. OLS models and basic inference
+Owner: Vladyslav. Only the owner edits this file.
+No YAML header in this file. It is a child of main_report.Rmd.
+
+Input: df_clean (from 01_data_cleaning.Rmd).
+To work on this file alone: open 01_data_cleaning.Rmd and click Run All first.
+
+Objects this file must create (object contract):
+  m1_base  - base model
+  m2_tech  - model with hardware controls
+  m3_full  - full model with brand and segment controls
+
+Rules:
+  - Name every chunk with the prefix "m4-".
+  - Name temporary objects with the prefix "ols_".
+  - Do not overwrite df_clean.
+-->
+
+# Methodology
+
+Write the model equations and the functional form here.
+
+# Results
+
+```{r m4-models}
+# m1_base <- lm(ln_price ~ ..., data = df_clean)
+# m2_tech <- lm(ln_price ~ ..., data = df_clean)
+# m3_full <- lm(ln_price ~ ..., data = df_clean)
+```
+
+```{r m4-table}
+
+```
