@@ -1,0 +1,11 @@
+<!--
+AI Appendix. Owner: Oleh.
+Each team member sends the full prompts and AI answers to Oleh.
+Oleh adds them here with the report section they relate to.
+-->
+
+## AI Use Disclosure
+
+| Team member | Report section | Tool | Prompt and answer |
+|---|---|---|---|
+| | | | |
