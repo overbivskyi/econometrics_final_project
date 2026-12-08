@@ -23,7 +23,6 @@ Rules:
 ## Data source
 
 ```{r m2-load}
-library(tidyverse)
 df_raw <- read.csv(here::here("data", "laptop_prices.csv"))
 dim(df_raw)
 str(df_raw)
