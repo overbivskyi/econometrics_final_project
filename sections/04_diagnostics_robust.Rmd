@@ -1,0 +1,55 @@
+<!--
+Module 5. Diagnostics, robustness and simulations
+Owner: Anastasiia. Only the owner edits this file.
+No YAML header in this file. It is a child of main_report.Rmd.
+
+Input: df_clean, m1_base, m2_tech, m3_full.
+To work on this file alone: click Run All in 01_data_cleaning.Rmd,
+then in 03_ols_models.Rmd, and then work here.
+
+Objects this file must create (object contract):
+  m4_inter - model with interactions
+
+Rules:
+  - Name every chunk with the prefix "m5-".
+  - Name temporary objects with the prefix "diag_".
+  - Do not overwrite df_clean or m1_base, m2_tech, m3_full.
+  - Call set.seed() at the start of every chunk with random numbers.
+-->
+
+# Diagnostics
+
+## Functional form (RESET)
+
+```{r m5-reset}
+
+```
+
+## Heteroskedasticity and robust standard errors
+
+```{r m5-hetero}
+
+```
+
+## Normality of residuals and VIF
+
+```{r m5-normality-vif}
+
+```
+
+## Interactions
+
+```{r m5-interactions}
+# m4_inter <- lm(ln_price ~ ..., data = df_clean)
+```
+
+## Price scenario simulation
+
+```{r m5-simulation}
+set.seed(2026)
+
+```
+
+# Limitations
+
+Write the limitations of the study here.
