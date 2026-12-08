@@ -8,6 +8,10 @@ Objects this file must create (object contract):
   df_clean  - cleaned data, used by all later modules
   ln_price  - column in df_clean, log(Price_euros)
 
+Extra columns in df_clean (added by Module 2):
+  Company_grp    - Company with brands that have fewer than 10 laptops grouped as "Other"
+  price_outlier  - TRUE if ln_price is an IQR outlier (for robustness checks)
+
 Rules:
   - Name every chunk with the prefix "m2-".
   - Name temporary objects with the prefix "clean_".
@@ -16,17 +20,142 @@ Rules:
 
 # Data
 
+## Data source
+
 ```{r m2-load}
+library(tidyverse)
 df_raw <- read.csv(here::here("data", "laptop_prices.csv"))
+dim(df_raw)
+str(df_raw)
 ```
+
+We use the Kaggle "Laptop Prices" dataset, a cleaned, machine-friendly version of a widely used laptop price dataset. Each row is one laptop model or configuration, so the data are a cross-section. There is no date variable, but the hardware (Intel 6th–8th generation CPUs, Nvidia GTX 10-series GPUs, Windows 10) suggests the data come from 2017–2018. The raw data contain `r nrow(df_raw)` laptops and `r ncol(df_raw)` variables. The dependent variable is the retail price in euros (`Price_euros`).
+
+## Data quality
+
+```{r m2-quality}
+clean_n_na <- sum(is.na(df_raw))
+clean_n_empty <- sum(df_raw == "", na.rm = TRUE)
+clean_n_dup <- sum(duplicated(df_raw))
+c(missing_values = clean_n_na, empty_strings = clean_n_empty, duplicate_rows = clean_n_dup)
+```
+
+```{r m2-ranges}
+clean_checks <- data.frame(
+  Check = c("Price_euros <= 0",
+            "Ram <= 0",
+            "Inches outside 10-20",
+            "Weight outside 0.5-5 kg",
+            "ScreenW smaller than ScreenH",
+            "CPU_freq outside 0.5-4.5 GHz"),
+  Rows = c(sum(df_raw$Price_euros <= 0),
+           sum(df_raw$Ram <= 0),
+           sum(df_raw$Inches < 10 | df_raw$Inches > 20),
+           sum(df_raw$Weight < 0.5 | df_raw$Weight > 5),
+           sum(df_raw$ScreenW < df_raw$ScreenH),
+           sum(df_raw$CPU_freq < 0.5 | df_raw$CPU_freq > 4.5))
+)
+knitr::kable(clean_checks, caption = "Checks for impossible or implausible values")
+clean_n_bad <- sum(clean_checks$Rows)
+```
+
+```{r m2-categories}
+table(df_raw$OS)
+table(df_raw$Touchscreen)
+table(df_raw$IPSpanel)
+sort(table(df_raw$Company), decreasing = TRUE)
+```
+
+We first checked the data for missing values, empty entries, duplicates and impossible values. The data contain `r clean_n_na` missing values, `r clean_n_empty` empty text entries and `r clean_n_dup` duplicate rows. `r ifelse(clean_n_bad == 0, "None of the numeric variables has impossible values: all prices and RAM sizes are positive, screen sizes and weights are within realistic laptop ranges, every screen is wider than it is tall, and all CPU frequencies are realistic.", paste0("The range checks found ", clean_n_bad, " rows with implausible values (see the table above); these rows were inspected before the analysis."))`
+
+Some categorical variables needed recoding. The operating system "Mac OS X" and "macOS" are the same system under two names, so we merged them into "macOS". The yes/no variables (`Touchscreen`, `IPSpanel`, `RetinaDisplay`) were converted to factors with "No" as the reference level. Some brands appear only a few times (`r sum(table(df_raw$Company) < 10)` brands have fewer than 10 laptops), which would give very imprecise brand dummies, so we created `Company_grp`, where these brands are grouped as "Other".
+
+## Outliers
+
+```{r m2-outliers}
+clean_iqr_flag <- function(x) {
+  q <- quantile(x, c(0.25, 0.75))
+  iqr <- q[2] - q[1]
+  x < q[1] - 1.5 * iqr | x > q[2] + 1.5 * iqr
+}
+clean_out_price <- sum(clean_iqr_flag(df_raw$Price_euros))
+clean_out_ln <- sum(clean_iqr_flag(log(df_raw$Price_euros)))
+c(outliers_price = clean_out_price, outliers_ln_price = clean_out_ln)
+
+head(df_raw[order(-df_raw$Price_euros), c("Company", "Product", "TypeName", "Ram", "Price_euros")], 5)
+head(df_raw[order(-df_raw$Ram), c("Company", "Product", "TypeName", "Ram", "Price_euros")], 5)
+```
+
+Using the 1.5 × IQR rule, `r clean_out_price` laptops are outliers in price in euros, but only `r clean_out_ln` remain outliers after the log transformation. The most expensive laptops (up to `r format(round(max(df_raw$Price_euros)), big.mark = ",")` euros) are real high-end workstations and gaming laptops, not data errors, and the same holds for the laptops with the most RAM (up to `r max(df_raw$Ram)` GB). Removing them would cut off the top of the market and could bias the estimates, so we **keep all observations**. Instead, we use the log of price, which reduces their influence, and we add a flag `price_outlier` so that later modules can check whether the results change without them.
+
+## Cleaned dataset
 
 ```{r m2-clean}
 df_clean <- df_raw |>
-  mutate(ln_price = log(Price_euros))
+  mutate(
+    ln_price = log(Price_euros),
+    OS = ifelse(OS == "Mac OS X", "macOS", OS),
+    across(c(Touchscreen, IPSpanel, RetinaDisplay), ~ factor(.x)),
+    across(c(Company, TypeName, OS, CPU_company, GPU_company,
+             PrimaryStorageType, SecondaryStorageType),
+           ~ forcats::fct_infreq(factor(.x))),
+    Company_grp = forcats::fct_infreq(forcats::fct_lump_min(Company, min = 10, other_level = "Other")),
+    price_outlier = clean_iqr_flag(ln_price)
+  ) |>
+  distinct()
+
+dim(df_clean)
 ```
+
+The cleaned dataset `df_clean` has `r nrow(df_clean)` laptops and `r ncol(df_clean)` variables. It contains the new dependent variable `ln_price` = log(`Price_euros`), the recoded factors, `Company_grp` and `price_outlier`. For every categorical variable, the most common category is the reference level, so the dummy coefficients compare each category with the most typical laptop.
+
+## Types of variables
+
+```{r m2-types}
+clean_type_vars <- c("Price_euros", "ln_price", "Ram", "Inches", "Weight", "ScreenW",
+                     "CPU_freq", "Company_grp", "CPU_company", "TypeName",
+                     "IPSpanel", "Touchscreen")
+clean_types <- data.frame(
+  Variable = clean_type_vars,
+  R_class = sapply(df_clean[clean_type_vars], function(x) class(x)[1]),
+  Type = c("Continuous", "Continuous", "Discrete numeric", "Continuous", "Continuous",
+           "Discrete numeric", "Continuous", "Categorical", "Categorical", "Categorical",
+           "Binary", "Binary"),
+  Role = c("Dependent (levels)", "Dependent (log)", "Main regressor", "Main regressor",
+           "Main regressor", "Main regressor", "Control", "Control (brand)",
+           "Control (CPU brand)", "Control (segment)", "Control (screen quality)",
+           "Control (screen quality)")
+)
+knitr::kable(clean_types, row.names = FALSE, caption = "Types and roles of the main variables")
+```
+
+The dependent variable is price, used in logs (`ln_price`). The four main regressors are RAM, screen diagonal, weight and screen width in pixels. RAM and screen width are numeric but take only a few typical values (for example 4, 8 or 16 GB, and 1366 or 1920 pixels). The control variables are brand, CPU brand and frequency, laptop type and screen quality (IPS panel, touchscreen); they are included to reduce omitted variable bias.
 
 ## Descriptive statistics
 
 ```{r m2-descriptives}
+clean_num_vars <- c("Price_euros", "ln_price", "Ram", "Inches", "Weight",
+                    "ScreenW", "ScreenH", "CPU_freq", "PrimaryStorage")
+clean_desc <- data.frame(
+  Variable = clean_num_vars,
+  N = sapply(df_clean[clean_num_vars], function(x) sum(!is.na(x))),
+  Mean = sapply(df_clean[clean_num_vars], mean, na.rm = TRUE),
+  SD = sapply(df_clean[clean_num_vars], sd, na.rm = TRUE),
+  Median = sapply(df_clean[clean_num_vars], median, na.rm = TRUE),
+  Min = sapply(df_clean[clean_num_vars], min, na.rm = TRUE),
+  Max = sapply(df_clean[clean_num_vars], max, na.rm = TRUE)
+)
+knitr::kable(clean_desc, digits = 2, row.names = FALSE,
+             caption = "Descriptive statistics of the numeric variables")
 
+clean_bin <- data.frame(
+  Variable = c("IPSpanel", "Touchscreen", "RetinaDisplay"),
+  Share_yes = c(mean(df_clean$IPSpanel == "Yes"),
+                mean(df_clean$Touchscreen == "Yes"),
+                mean(df_clean$RetinaDisplay == "Yes"))
+)
+knitr::kable(clean_bin, digits = 3, row.names = FALSE,
+             caption = "Share of laptops with each screen feature")
 ```
+
+The average laptop costs `r round(mean(df_clean$Price_euros))` euros, while the median is `r round(median(df_clean$Price_euros))` euros. The mean is above the median because price is right-skewed: most laptops are in the middle of the market, but a few very expensive models pull the mean up. After the log transformation the mean (`r round(mean(df_clean$ln_price), 2)`) and the median (`r round(median(df_clean$ln_price), 2)`) of `ln_price` are much closer, so the distribution is more symmetric. The average laptop has `r round(mean(df_clean$Ram), 1)` GB of RAM (from `r min(df_clean$Ram)` to `r max(df_clean$Ram)` GB), a `r round(mean(df_clean$Inches), 1)`-inch screen (from `r min(df_clean$Inches)` to `r max(df_clean$Inches)`), weighs `r round(mean(df_clean$Weight), 2)` kg (from `r min(df_clean$Weight)` to `r max(df_clean$Weight)` kg) and has a screen width of about `r format(round(mean(df_clean$ScreenW)), big.mark = ",")` pixels (from `r format(min(df_clean$ScreenW), big.mark = ",")` to `r format(max(df_clean$ScreenW), big.mark = ",")`). About `r round(100 * mean(df_clean$IPSpanel == "Yes"))`% of laptops have an IPS panel and `r round(100 * mean(df_clean$Touchscreen == "Yes"))`% have a touchscreen.
