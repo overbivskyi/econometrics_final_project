@@ -31,7 +31,7 @@ main_report.Rmd    збирає весь звіт
 3. Встанови пакети. Скопіюй цей рядок у консоль RStudio:
 
 ```r
-install.packages(c("tidyverse", "here", "lmtest", "sandwich", "car", "modelsummary"))
+install.packages(c("tidyverse", "here", "lmtest", "sandwich", "car", "modelsummary", "corrplot"))
 ```
 
 4. Відкрий `main_report.Rmd` і натисни Knit. Якщо звіт зібрався, усе працює.
