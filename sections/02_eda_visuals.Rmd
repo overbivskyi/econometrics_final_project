@@ -16,6 +16,8 @@ Rules:
 
 ## Distribution of price
 
+The first histogram shows how laptop prices are spread out in euros. Most laptops are cheap or mid-range, and a few expensive ones stretch the right tail (right-skewed). The second histogram shows the same data after taking the natural log. The log version is much closer to a bell shape, which is why we use `ln_price` as the dependent variable in the regression.
+
 ```{r m3-price-hist}
 ggplot(df_clean, aes(x = Price_euros)) +
   geom_histogram(bins = 30, fill = "steelblue", color = "white") +
@@ -25,8 +27,12 @@ ggplot(df_clean, aes(x = ln_price)) +
   geom_histogram(bins = 30, fill = "steelblue", color = "white") +
   labs(title = "Distribution of log price", x = "ln(price)")
 ```
+**Results.** The raw price distribution is right-skewed: most laptops are cheap or mid-range, and a few expensive ones stretch the tail. After the log transformation the distribution is much more symmetric and close to a bell shape, with the peak in the middle of the range. This supports using `ln_price` as the dependent variable.
+
 
 ## Key regressors
+
+These scatter plots show how each numeric variable (RAM, screen size, weight, screen width) relates to log price. Each dot is one laptop, and the blue line is a simple linear fit. An upward line means the variable goes with higher prices, a downward line means lower prices. If the dots follow the line closely, a linear relationship is a reasonable assumption for the model.
 
 ```{r m3-scatter}
 ggplot(df_clean, aes(x = Ram, y = ln_price)) +
@@ -48,9 +54,12 @@ ggplot(df_clean, aes(x = ScreenW, y = ln_price)) +
   geom_point() +
   geom_smooth(method = "lm") +
   labs(title = "ln_price vs ScreenW")
-
 ```
+**Results.** `Ram` has a clear upward relationship with `ln_price`: laptops with more RAM are more expensive, and the points follow the line well. `ScreenW` also shows a positive slope. `Inches` has an almost flat line, so screen size alone barely explains price. `Weight` has only a slight positive slope and a wide cloud of points around the line. `Ram`, `Inches` and `ScreenW` take only a few distinct values, so their points form vertical columns. A linear fit is still a reasonable first approximation, but it is rough for these variables.
+
 ## Box plots
+
+Box plots compare log price across categories. Each box shows the middle 50% of prices in that group, the line inside is the median, and the dots are outliers. The first plot compares laptop types (Ultrabook, Gaming, Notebook, etc.), and the second compares brands. If the boxes sit at clearly different heights, the category matters for price and is worth including as a dummy variable. `coord_flip()` turns the plot sideways so the labels are easier to read.
 
 ```{r m3-boxplots}
 ggplot(df_clean, aes(x = TypeName, y = ln_price)) +
@@ -58,13 +67,16 @@ ggplot(df_clean, aes(x = TypeName, y = ln_price)) +
   coord_flip() +
   labs(title = "ln_price by laptop type")
 
-ggplot(df_clean, aes(x = Company, y = ln_price)) +
+ggplot(df_clean, aes(x = Company_grp, y = ln_price)) +
   geom_boxplot() +
   coord_flip() +
   labs(title = "ln_price by brand")
 ```
+**Results.** Workstation has the highest median log price, while Netbook and Notebook have the lowest. Premium brands such as MSI sit higher than Acer or Lenovo The boxes differ clearly across categories, so both TypeName and Company_grp are worth including as dummy variables.
 
 ## Correlation matrix
+
+This chunk selects the numeric variables and calculates the correlation between every pair, rounded to 2 decimals. Correlation runs from -1 to 1. Values near 1 or -1 mean a strong relationship, and values near 0 mean almost none. `corrplot` draws the same table as a colored heatmap with the numbers on top. Look at two things: which variables correlate strongly with `ln_price` (likely useful predictors), and which regressors correlate strongly with each other (possible multicollinearity, for example `Inches` with `ScreenW` and `ScreenH`).
 
 ```{r m3-corr}
 num_vars <- df_clean[, c("ln_price", "Ram", "Inches", "Weight", "ScreenW", "ScreenH")]
@@ -75,9 +87,14 @@ cor_matrix
 
 corrplot(cor_matrix, method = "color", addCoef.col = "black")
 ```
+**Results.** `Ram` has the strongest correlation with `ln_price` (r = 0.68). `ScreenW` (0.55) and `ScreenH` (0.54) are moderately correlated with price. `Weight` (0.15) and `Inches` (0.04) are weakly correlated with price. The regressors are strongly correlated with each other in two places. `ScreenW` and `ScreenH` have r = 0.99, so they carry almost the same information. `Inches` and `Weight` have r = 0.83, which makes sense because bigger laptops are heavier. These two pairs are a warning of multicollinearity.
+
 ## Initial VIF
+
+This chunk fits a simple regression and calculates the VIF (Variance Inflation Factor) for each regressor. VIF measures how much a variable is explained by the other regressors, so it is a formal check for multicollinearity. As a rule of thumb, a VIF below 5 is fine, 5 to 10 is a warning, and above 10 is a serious problem. If `ScreenW` and `ScreenH` get a high VIF, one of them (or a combined variable such as total pixels) should be dropped from the final model.
 
 ```{r m3-vif}
 model <- lm(ln_price ~ Ram + Inches + Weight + ScreenW + ScreenH, data = df_clean)
 vif(model)
 ```
+**Results.** `Ram` (1.55), `Inches` (3.28) and `Weight` (3.66) are below the usual threshold of 5, so they are acceptable. `ScreenW` (89.24) and `ScreenH` (89.42) are far above 10, a serious multicollinearity problem, which matches their 0.99 correlation. Including both would make their coefficients unstable and their standard errors very large. In the final model we keep only one of them or replace both with a single variable, such as total pixels (`ScreenW * ScreenH`), and then re-run the VIF to check that it is fixed.
