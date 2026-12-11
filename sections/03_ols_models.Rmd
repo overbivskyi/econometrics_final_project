@@ -19,16 +19,90 @@ Rules:
 
 # Methodology
 
-Write the model equations and the functional form here.
+For our research, we created 3 models using OLS method. Sequential extension of the first model show us how estimated coefficients of the main independent variables change, after we adding more control variables. We omitted `ScreenH` after finding multicollinearity with `ScreenW` after VIF test (r = 0.99, VIF = 89). Then, we rescaled horizontal screen resolution (ScreenW) by dividing it by 100 (ScreenW / 100), expressing it in hundreds of pixels so that the estimated coefficient directly reflects the percentage price effect of a 100-pixel increase without altering model fit or $t$-statistics. To avoid Dummy Variable Trap qualitive control variables included as binary indicators with omiting most popular ones. $i$ refer to separate model configuration, $u_i$ - error term. 
+
+**Model 1 (Baseline specification):**
+
+$$
+\ln(\text{Price}_i) = \beta_0 + \beta_1 \text{Ram}_i + \beta_2 \text{Inches}_i + \beta_3 \text{Weight}_i + \beta_4 \text{ScreenW}_i + u_i
+$$
+Our baseline model includes 4 independent varaibles, that relates to the research question. We used a log transformation for price to deal with the right-skewety of the `Price_euros` and because people often compare prices not in absolute terms, but relative to each other. Independent variables are presented in absolute terms, as they have a constant change percent effect on the unit price. 
+
+**Model 2 (Hardware controls specification):**
+
+$$
+\begin{aligned}
+\ln(\text{Price}_i) &= \beta_0 + \beta_1 \text{Ram}_i + \beta_2 \text{Inches}_i + \beta_3 \text{Weight}_i + \beta_4 \text{ScreenW}_i \\
+&\quad + \beta_5 \text{CPU_freq}_i + \beta_6 \text{PrimaryStorage}_i + \beta_7 \text{IPSpanel}_i + \beta_8 \text{Touchscreen}_i \\
+&\quad + \boldsymbol{\gamma}_1' \mathbf{CPU\_company}_i + \boldsymbol{\gamma}_2' \mathbf{GPU\_company}_i + \boldsymbol{\gamma}_3' \mathbf{PrimaryStorageType}_i + u_i
+\end{aligned}
+$$
+The extended model includes control variables for hardware specification, to deal with omitted variable bias.
+
+**Model 3 (Full hedonic specification):**
+
+$$
+\begin{aligned}
+\ln(\text{Price}_i) &= \beta_0 + \beta_1 \text{Ram}_i + \beta_2 \text{Inches}_i + \beta_3 \text{Weight}_i + \beta_4 \text{ScreenW}_i \\
+&\quad + \beta_5 \text{CPU_freq}_i + \beta_6 \text{PrimaryStorage}_i + \beta_7 \text{IPSpanel}_i + \beta_8 \text{Touchscreen}_i \\
+&\quad + \boldsymbol{\gamma}_1' \mathbf{CPU\_company}_i + \boldsymbol{\gamma}_2' \mathbf{GPU\_company}_i + \boldsymbol{\gamma}_3' \mathbf{PrimaryStorageType}_i \\
+&\quad + \boldsymbol{\delta}' \mathbf{TypeName}_i + \boldsymbol{\theta}' \mathbf{Company\_grp}_i + u_i
+\end{aligned}
+$$
+
+Full model includes additional control variables with laptop type (`TypeName`) and Company group (`Company_grp`, with new aggregated Other type in it).
 
 # Results
 
 ```{r m4-models}
-# m1_base <- lm(ln_price ~ ..., data = df_clean)
-# m2_tech <- lm(ln_price ~ ..., data = df_clean)
-# m3_full <- lm(ln_price ~ ..., data = df_clean)
+m1_base <- lm(ln_price ~ Ram + Inches + Weight + I(ScreenW/100), data = df_clean)
+m2_tech <- lm(ln_price ~ Ram + Inches + Weight + I(ScreenW/100) + 
+                CPU_freq + PrimaryStorage + IPSpanel + Touchscreen + CPU_company + GPU_company + PrimaryStorageType, data = df_clean)
+m3_full <- lm(ln_price ~ Ram + Inches + Weight + I(ScreenW/100) + 
+              CPU_freq + PrimaryStorage + IPSpanel + Touchscreen + CPU_company + GPU_company + PrimaryStorageType +
+              TypeName + Company_grp, data = df_clean)
 ```
 
 ```{r m4-table}
+glance_custom.lm <- function(x, ...) {
+  data.frame("F_stat" = unname(summary(x)$fstatistic[1]))
+}
 
+modelsummary(list("Base" = m1_base, "Hardware Controls" = m2_tech, "Full Model" = m3_full),
+             stars = TRUE, gof_map = c("nobs", "r.squared", "adj.r.squared", "F_stat"),
+             title = "OLS Estimation Results: Determinants of Log Laptop Price", 
+             estimate = "{estimate}{stars} ({std.error})", statistic = NULL, output = "markdown", fmt = 4)
 ```
+```{r m4-f-tests}
+ols_nested_f <- anova(m1_base, m2_tech, m3_full)
+knitr::kable(
+  ols_nested_f,
+  digits = 4,
+  caption = "Nested F-tests for Sequential Model Extensions"
+)
+
+ols_type2_f <- car::Anova(m3_full, type = 2)
+knitr::kable(
+  ols_type2_f,
+  digits = 4,
+  caption = "Joint Significance of Regressor Blocks in Full Model"
+)
+```
+### Preliminary Interpretation of Results
+
+> **[DRAFT — Temporary summary for Module 5 handoff; narrative text to be refined]**
+
+```{r m4-inline-helpers, include = FALSE}
+ols_b <- coef(m3_full)
+ols_pct <- function(b) round(100 * (exp(b) - 1), 1)
+```
+
+**Model fit and joint tests.** Across the three nested specifications ($N = `r nobs(m3_full)`$), adjusted $R^2$ increases from `r round(summary(m1_base)$adj.r.squared, 3)` in `m1_base` to `r round(summary(m2_tech)$adj.r.squared, 3)` in `m2_tech` and `r round(summary(m3_full)$adj.r.squared, 3)` in `m3_full`. Nested $F$-tests confirm that adding hardware controls ($F = `r round(ols_nested_f$F[2], 2)`$, $p < 0.001$) and segment/brand controls ($F = `r round(ols_nested_f$F[3], 2)`$, $p < 0.001$) significantly improves explanatory power.
+
+**Core regressors (`m3_full`, *ceteris paribus*).**
+* **RAM (`Ram`):** Each additional 1 GB of RAM increases predicted price by approximately `r round(100 * ols_b["Ram"], 1)`% (`r ols_pct(ols_b["Ram"])`% exact, $p < 0.001$). The drop from `r round(coef(m1_base)["Ram"], 3)` in `m1_base` to `r round(ols_b["Ram"], 3)` in `m3_full` reflects reduced omitted variable bias.
+* **Weight (`Weight`):** Statistically insignificant in `m1_base` and `m2_tech`, weight becomes positive and significant in `m3_full` ($\hat{\beta} = `r round(ols_b["Weight"], 3)`$, $p < 0.05$): within a given segment and screen size, +1 kg is associated with a `r ols_pct(ols_b["Weight"])`% higher price.
+* **Screen diagonal (`Inches`):** Carries a negative and significant effect ($\hat{\beta} = `r round(ols_b["Inches"], 3)`$, $p < 0.01$), implying a `r abs(ols_pct(ols_b["Inches"]))`% lower price per additional inch when resolution, weight, and segment are held fixed (lower pixel density and portability).
+* **Screen width (`I(ScreenW/100)`):** Highly significant ($\hat{\beta} = `r round(ols_b["I(ScreenW/100)"], 3)`$, $p < 0.001$); each additional 100 horizontal pixels raises predicted price by roughly `r ols_pct(ols_b["I(ScreenW/100)"])`%, while upgrading from HD ($1366\text{ px}$) to Full HD ($1920\text{ px}$, $+5.54$ hundred pixels) adds `r ols_pct(5.54 * ols_b["I(ScreenW/100)"])`%.
+
+**Controls (`m3_full`).** Higher CPU clock speed (`CPU_freq`) increases price by `r ols_pct(0.1 * ols_b["CPU_freq"])`% per $+0.1\text{ GHz}$ ($p < 0.001$). Compared to the modal `SSD` baseline, `HDD` and `Flash Storage` configurations sell at discounts of `r abs(ols_pct(ols_b["PrimaryStorageTypeHDD"]))`% and `r abs(ols_pct(ols_b["PrimaryStorageTypeFlash Storage"]))`% ($p < 0.001$), while `AMD` CPUs carry a `r abs(ols_pct(ols_b["CPU_companyAMD"]))`% discount relative to `Intel` ($p < 0.001$) and an `IPSpanel` adds `r ols_pct(ols_b["IPSpanelYes"])`% ($p < 0.05$). Relative to a standard `Notebook`, price premiums are `r ols_pct(ols_b["TypeNameWorkstation"])`% for `Workstation`, `r ols_pct(ols_b["TypeNameUltrabook"])`% for `Ultrabook`, `r ols_pct(ols_b["TypeName2 in 1 Convertible"])`% for `2 in 1 Convertible`, and `r ols_pct(ols_b["TypeNameGaming"])`% for `Gaming` ($p < 0.001$). Relative to `Dell`, `Apple` (+`r ols_pct(ols_b["Company_grpApple"])`%), `Toshiba` (+`r ols_pct(ols_b["Company_grpToshiba"])`%), and `HP` (+`r ols_pct(ols_b["Company_grpHP"])`%) command significant premiums, whereas `Acer` (`r ols_pct(ols_b["Company_grpAcer"])`%), `Asus` (`r ols_pct(ols_b["Company_grpAsus"])`%), and `Lenovo` (`r ols_pct(ols_b["Company_grpLenovo"])`%) trade at discounts.
