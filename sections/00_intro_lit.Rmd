@@ -6,17 +6,49 @@ No YAML header in this file. It is a child of main_report.Rmd.
 
 # Introduction
 
-Write the relevance of the topic, the research question and the structure of the report here.
+When people buy a laptop, they do not really pay for "a laptop". They pay for a set of features: how much memory it has, how big and sharp the screen is, what processor and storage it uses, which brand made it and how heavy it is. So the price gap between two models should tell us how much the market values the difference in these features.
+
+This question matters for several groups. For a student or a household, a laptop is one of the most expensive things they buy, and it is not easy to tell whether paying extra for more RAM or a better screen makes sense. Sellers face the same question from the other side when they set the price of a new configuration. Statistical offices need the answer too. Computer prices go down fast while quality goes up, so a price index has to separate a pure price change from a change in quality. In economics this is usually done with a hedonic pricing model, where the price of a product is broken down into implicit prices of its characteristics.
+
+We estimate such a model for laptops. Our data is the Kaggle "Laptop Prices" dataset with 1,275 laptop models and 23 variables. It is a cross-section of models sold around 2017-2018, with prices in euros. Our research question is:
+
+**How do RAM, screen diagonal, screen resolution and weight affect the price of a laptop when other hardware, laptop type and brand are held constant?**
+
+We chose these four characteristics because buyers see them first in any product listing and can easily compare them between models. The other characteristics (processor, graphics card, storage type, laptop type and brand) are not the focus of the project. Still, we include them as controls, since they are correlated with our four main variables and leaving them out would bias the estimates. The model is log-level, so each coefficient can be read as an approximate percentage change in price.
+
+The rest of the report goes as follows. The Literature Review covers hedonic price theory and earlier studies of computer and laptop prices, which we used to set our hypotheses. The Data and EDA sections describe the dataset, how we cleaned it and the main patterns we found. Methodology presents three nested OLS models, starting with the four main characteristics only and ending with a full model that adds hardware, segment and brand controls. Results interprets the implicit prices. Diagnostics checks the OLS assumptions and how robust the results are. The Conclusion answers the research question and discusses what the results mean in practice.
 
 ## Hypotheses
 
-| Variable | Expected sign | Reason |
-|---|---|---|
-| Ram | | |
-| Inches | | |
-| Weight | | |
-| ScreenW | | |
+We set the expected signs before running the models, based on the literature below and on how laptops are made and sold. Each hypothesis is tested with $H_0: \beta_j = 0$ in the full model (`m3_full`). This means the expected sign is the effect of one characteristic when the other characteristics, the laptop type and the brand stay the same.
+
+| Hypothesis | Variable | Expected sign | Why |
+|---|---|---|---|
+| H1 | `Ram` (GB) | + | More memory lets a laptop run more programs at the same time, and it is one of the specs that every listing shows. It also costs the producer more. Every empirical study we read finds a positive and significant effect of RAM on price. |
+| H2 | `Inches` (screen diagonal) | unclear (+ or -) | A bigger screen is something buyers value, so the effect could be positive. But with the same resolution a bigger screen has fewer pixels per inch. Cheap mass-market laptops are often 15.6", while premium ones are usually 13-14". Şentürk and Erdem (2010) even find a negative effect of screen size. So once resolution and laptop type are controlled for, we do not have a clear expectation. |
+| H3 | `Weight` (kg) | - | Buyers value portability, and a light laptop needs more expensive materials and parts. So if everything else is the same, a lighter laptop should cost more. Shkolnyi (2021) finds a negative effect of weight on laptop prices in Ukraine. |
+| H4 | `ScreenW` (horizontal resolution, pixels) | + | Higher resolution means a sharper picture and usually a better display (Full HD, QHD or 4K). It is also more expensive to make. |
+
+For the controls we expect the usual signs. A higher CPU frequency, an SSD instead of an HDD and premium segments (Ultrabook, Workstation and Gaming) should make a laptop more expensive, while budget brands should be cheaper than the most common brand.
 
 # Literature Review
 
-Write the hedonic pricing model (Rosen, 1974) and previous empirical studies of the laptop market here.
+## Hedonic price theory
+
+The idea of explaining the price of a product by its characteristics goes back to Court (1939), who looked at car prices. Griliches (1961) made it popular in economics. He regressed car prices on horsepower, weight and length and used the results to build quality-adjusted price indexes for cars. Lancaster (1966) added the consumer side. In his theory people get utility not from goods themselves but from the characteristics the goods have.
+
+Our main theoretical basis is Rosen (1974). He treats a differentiated product as a vector of measurable characteristics $z = (z_1, \dots, z_n)$ and its market price as a function of them, $P = p(z)$. This hedonic price function comes out of market equilibrium. Consumers choose a bundle of characteristics given their preferences and budget. Producers decide what to make given their costs. $p(z)$ is the price schedule at which both sides match. The partial derivative $\partial p(z) / \partial z_i$ is the implicit (hedonic) price of characteristic $i$, so it shows how much more the market charges for one more unit of it.
+
+Two things from Rosen's model matter for how we read our results. First, hedonic coefficients are not the same as consumer valuations or production costs. They describe the equilibrium price schedule, which depends on both demand and supply. Second, theory does not say which functional form $p(z)$ should have, and it does not have to be linear. Most empirical papers use a semi-log (log-level) form, with log price on the left and characteristics in levels on the right. This form fits the right-skewed price distribution, lets the implicit price of a feature grow with the price of the product and gives coefficients that read as percentage effects. For dummy variables the exact percentage effect is $100 \cdot (e^{\beta} - 1)$, not $100 \cdot \beta$ (Halvorsen and Palmquist, 1980). We use this conversion when we interpret the results.
+
+## Earlier studies of computer and laptop prices
+
+Personal computers are one of the most common applications of hedonic methods, because their quality changes so quickly that simple average prices are misleading. Berndt, Griliches and Rappaport (1995) estimated hedonic price equations for US personal computers in 1989-1992. They showed that quality-adjusted prices fell by about 30% a year, much faster than average list prices. They also found that the hedonic coefficients are different for desktops and mobile computers, which is one more reason to model laptops separately. Berndt and Rappaport (2001) extended this to 25 years of desktop and mobile PC prices and found that the coefficients on characteristics change over time. Pakes (2003) gave a theoretical justification for hedonic price indexes in markets with a limited number of differentiated products. Using PC data, he showed that they correct the upward bias of matched-model indexes.
+
+Some studies look only at laptops. Baker (1997) estimated quality-adjusted price indexes for portable computers in the US and found that RAM, hard disk size, display size, operating system, weight, volume and brand all affect the price. Chwelos (2003) built hedonic indexes for laptops in the 1990s and compared two ways to measure performance: benchmark scores and technical proxies like processor speed and memory. The proxies turned out to be close to the benchmarks. This is useful for us, since our data has no benchmark scores and we also rely on technical proxies (RAM, CPU frequency and the CPU and GPU manufacturer).
+
+Studies of newer and non-US markets agree on memory, but the results for size are mixed. Şentürk and Erdem (2010) estimated a hedonic model for 706 notebooks sold in Turkey. RAM, hard disk size, processor speed and the Sony brand increased the price, while a bigger screen and some brands (Asus, Dell and MSI) reduced it. Shkolnyi (2021) estimated a log-level hedonic model in his KSE master's thesis, using about 2,000 laptops scraped from the Ukrainian retailer Rozetka. He found strong positive effects of RAM and a negative effect of weight in the full sample (about -7% per kg). Brand effects were also large, with Apple about 46% more expensive than the base brand. In addition, the effect of weight was different across laptop segments, so segment controls seem important when estimating the implicit price of weight.
+
+## What our study adds
+
+Overall, the literature agrees that memory and processor characteristics have strong positive implicit prices. For physical characteristics like screen size and weight, the results depend on the market and on the controls used. Many earlier papers focus on price indexes over time rather than on the implicit prices themselves, and many use data from the 1990s, when laptops were still a niche product. We estimate the implicit prices of RAM, screen size, resolution and weight on a cross-section of more recent laptops. We also follow how these estimates change when we first add hardware controls and then segment and brand controls. This shows how much of the raw link between, for example, weight and price comes from the type of laptop rather than from weight itself.
