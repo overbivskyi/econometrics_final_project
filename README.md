@@ -35,6 +35,7 @@ install.packages(c("tidyverse", "here", "lmtest", "sandwich", "car", "modelsumma
 ```
 
 4. Відкрий `main_report.Rmd` і натисни Knit. Якщо звіт зібрався, усе працює.
+5. Підвантаж бібліотеки з `main_report.Rmd`
 
 ## Як працювати щодня
 
