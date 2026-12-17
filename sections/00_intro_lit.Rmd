@@ -10,17 +10,17 @@ When people buy a laptop, they do not really pay for "a laptop". They pay for a 
 
 This question matters for several groups. For a student or a household, a laptop is one of the most expensive things they buy, and it is not easy to tell whether paying extra for more RAM or a better screen makes sense. Sellers face the same question from the other side when they set the price of a new configuration. Statistical offices need the answer too. Computer prices go down fast while quality goes up, so a price index has to separate a pure price change from a change in quality. In economics this is usually done with a hedonic pricing model, where the price of a product is broken down into implicit prices of its characteristics.
 
-We estimate such a model for laptops. Our data is the Kaggle "Laptop Prices" dataset with 1,275 laptop models and 23 variables. It is a cross-section of models sold around 2017-2018, with prices in euros. Our research question is:
+We estimate such a model for laptops. Our data is the Kaggle "Laptop Prices" dataset (Wagih, 2024) with 1,275 laptop models and 23 variables. It is a cross-section of models sold around 2017-2018, with prices in euros. Our research question is:
 
 **How do RAM, screen diagonal, screen resolution and weight affect the price of a laptop when other hardware, laptop type and brand are held constant?**
 
-We chose these four characteristics because buyers see them first in any product listing and can easily compare them between models. The other characteristics (processor, graphics card, storage type, laptop type and brand) are not the focus of the project. Still, we include them as controls, since they are correlated with our four main variables and leaving them out would bias the estimates. The model is log-level, so each coefficient can be read as an approximate percentage change in price.
+We chose these four characteristics because buyers see them first in any product listing and can easily compare them between models. The other characteristics (processor, graphics card, storage, screen panel, laptop type and brand) are not the focus of the project. Still, we include them as controls, since they are correlated with our four main variables and leaving them out would bias the estimates. The model is log-level, so each coefficient can be read as an approximate percentage change in price.
 
 The rest of the report goes as follows. The Literature Review covers hedonic price theory and earlier studies of computer and laptop prices, which we used to set our hypotheses. The Data and EDA sections describe the dataset, how we cleaned it and the main patterns we found. Methodology presents three nested OLS models, starting with the four main characteristics only and ending with a full model that adds hardware, segment and brand controls. Results interprets the implicit prices. Diagnostics checks the OLS assumptions and how robust the results are, tests two interactions and simulates the prices of typical laptops. Limitations lists the main limits of our analysis. The Conclusion answers the research question and discusses what the results mean in practice.
 
 ## Hypotheses
 
-We set the expected signs before running the models, based on the literature below and on how laptops are made and sold. Each hypothesis is tested with $H_0: \beta_j = 0$ in the full model (`m3_full`). This means the expected sign is the effect of one characteristic when the other characteristics, the laptop type and the brand stay the same.
+We set the expected signs before running the models, based on the literature below and on how laptops are made and sold. Each hypothesis is tested with $H_0: \beta_j = 0$ in the full model (`m3_full`), using HC3 robust standard errors. This means the expected sign is the effect of one characteristic when the other characteristics, the laptop type and the brand stay the same.
 
 | Hypothesis | Variable | Expected sign | Why |
 |---|---|---|---|
