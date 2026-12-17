@@ -51,12 +51,12 @@ and tests how stable the results are.
 The four main regressors are RAM, screen diagonal,
 weight and screen width. We use the hypotheses H1-H4 from the Introduction.
 
-In `m3_full` there the only one laptop (row 1192,
+In `m3_full` there is one laptop (row 1192,
 brand Samsung) which is the only one
 with a Samsung CPU and
-only one with an ARM GPU.
-Its own dummy variables fit it perfectly, so its leverage
-is 1.
+the only one with an ARM GPU.
+Its own dummy variables fit it perfectly,
+so its leverage is 1.
 With leverage 1 the HC3 robust standard errors cannot be computed.
 Because of this, we refit `m3_full` without this laptop (`diag_m3`, N = 1274).
 All other coefficients and usual SE stay the same
