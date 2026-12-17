@@ -466,6 +466,9 @@ and weight x laptop type has F = 6.6 (p < 0.001).
 
 The nested F-test of `m3_full` against `m4_inter` gives
 F = 10.4 (p < 0.001).
+The F values differ slightly from the Results section,
+because here the tests use the residual variance
+of the largest model (m4_inter) and 1274 laptops.
 
 Now we look at the marginal effects.
 With an interaction, one coefficient is not "the effect".
