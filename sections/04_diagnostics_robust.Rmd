@@ -66,7 +66,7 @@ All diagnostics below use `diag_m3`.
 ## Functional form (RESET)
 
 The first plot shows residuals against fitted values.
-Сurved red line means that the model misses some nonlinearity.
+As the red line is curved, it means that the model misses some nonlinearity.
 The RESET test checks this with a formal F-test.
 
 ```{r m5-reset, fig.height = 4, fig.width = 7}
@@ -119,7 +119,7 @@ The model with logs of RAM and storage
 has the lowest AIC (333.2 against 476.2 for `m3_full`).
 In the log version the RESET statistic falls from 65.7 to 9.7
 and the adjusted $R^2$ rises from 0.784 to 0.807.
-RESET is still significant there (p < 0.001).
+RESET still rejects this model (p < 0.001).
 We keep `m3_full` as the main model
 so that the report stays consistent.
 The log version is a robustness check,
@@ -190,7 +190,8 @@ if (nrow(diag_change) > 0) {
 ```
 
 Under HC3, the significance at the 5% level changes
-for 2 out of 28 coefficients: IPSpanelYes, Company_grpOther.
+for 2 out of 28 coefficients: the IPS panel dummy (IPSpanelYes)
+and the brand group Other (Company_grpOther).
 The next table links the four main regressors to the hypotheses.
 
 ```{r m5-hypotheses}
@@ -244,7 +245,7 @@ knitr::kable(diag_joint_show, digits = 2, row.names = FALSE,
 ```
 
 Laptop type is jointly significant
-(F = 39.4, p < 0.001), the same as brand (F = 15.2, p < 0.001).
+(F = 39.4, p < 0.001), and so is brand (F = 15.2, p < 0.001).
 
 ## Normality of residuals and VIF
 
@@ -308,6 +309,9 @@ diag_vif_high <- diag_vif_tab$Variable[diag_vif_tab$VIF_adjusted > 5]
 
 The adjusted VIF is above 5 for Inches and Weight
 (largest value 5.62, below 10).
+In the EDA section the VIF was below 5,
+because that model had fewer controls.
+
 The big problem was already solved in the Methodology:
 `ScreenH` was dropped because its VIF with `ScreenW` was about 89.
 `Inches` and `Weight` are still close to each other
@@ -413,9 +417,7 @@ The largest effect is for RAM: one standard deviation more goes with
 0.32 standard deviations of ln(price).
 The next is CPU frequency (0.23).
 The smallest effect is for Storage size (0.03).
-This shows how much of the price variation in our sample each
-characteristic accounts for.
-It is not a causal ranking.
+This lets us compare the size of the effects in the same units.
 
 ## Interactions
 
@@ -516,10 +518,10 @@ For weight, the effect is 2.6% per kg for a standard notebook (95%
 interval -9.7% to 16.6%).
 For an ultrabook it is -29.6% and for a 2 in 1 convertible it is -22.2%.
 In these two types lighter laptops are more expensive, as H3 expects.
-The positive overall weight effect in m3_full comes from the other
-types, where heavy laptops have stronger parts.
-Small groups (Workstation and Netbook) have wide intervals,
-so we work with them carefully.
+The positive overall weight effect in m3_full comes
+mainly from gaming laptops (+10.4% per kg).
+A heavy gaming laptop often has a stronger
+graphics card and cooling, but our data do not show this directly.
 
 ```{r m5-me-plot, fig.height = 3.5, fig.width = 7}
 diag_w_grid <- seq(min(diag_df$ScreenW_c), max(diag_df$ScreenW_c), length.out = 100)
@@ -678,9 +680,11 @@ knitr::kable(diag_whatif, digits = 1, row.names = FALSE,
 Going from 8 GB to 16 GB adds about 368 euros,
 or 36.2% (95% interval 27.1% to 45.4%).
 
-In `m3_full` the effect of RAM is the same for every laptop in log
-terms, so the percent effect is the same everywhere,
-but the euro effect is larger for a more expensive laptop.
+In m3_full there are no interactions,
+so the percent effect of RAM is the same for every laptop.
+The euro effect is larger for a more expensive laptop.
+The interaction model shows that the real effect
+is a bit smaller for high-resolution screens.
 
 ```{r m5-sim-plots, fig.height = 4, fig.width = 6, fig.show = "hold", out.width = "48%"}
 diag_pred_df <- data.frame(actual = diag_df0$Price_euros,
@@ -744,11 +748,13 @@ The assumptions of the linear model and our findings
    The test rejects, so some curvature is missing.
    The log version of RAM and storage improves the fit.
    
-2. No perfect collinearity.
-   Checked with VIF.
-   No perfect collinearity, but Inches and Weight are correlated.
-   One laptop had to be handled,
+2. No perfect collinearity. Checked with VIF.
+   In m3_full the Samsung CPU dummy and
+   the ARM GPU dummy mark the same laptop,
+   so R drops the ARM coefficient.
+   We removed this laptop for the diagnostics,
    as was written in the beginning of this section.
+   Inches and Weight are correlated, but not perfectly.
    
 3. Constant error variance.
    Checked with Breusch-Pagan and White.
@@ -756,7 +762,7 @@ The assumptions of the linear model and our findings
    
 4. Normal errors.
    Checked with the Q-Q plot and the Shapiro-Wilk test.
-   No evidence against normality.
+   No clear evidence against normality (p = 0.059).
    
 5. Exogeneity of the regressors and random sampling.
    We cannot test these with our data.
@@ -768,7 +774,7 @@ RESET rejects the linear specification of `m3_full` (p < 0.001).
 Logs of RAM and storage fit better (adjusted $R^2$ 0.807 against 0.784),
 but even that model does not pass RESET.
 The percent effects of RAM and storage in the main model are therefore
-an average over different laptop sizes.
+an average over small and large memory sizes.
 
 Heteroskedasticity.
 The error variance is not constant.
@@ -789,7 +795,7 @@ Small groups and influential laptops.
 Some categories are very small.
 One laptop is the only one with
 its CPU and GPU brand, and it had to be
-excluded from the robust tests.
+excluded from all diagnostics in this section.
 65 laptops have a high Cook's distance.
 The main results stay the same without them,
 but the coefficients for small groups such
