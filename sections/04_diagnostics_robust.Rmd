@@ -51,14 +51,14 @@ and tests how stable the results are.
 The four main regressors are RAM, screen diagonal,
 weight and screen width. We use the hypotheses H1-H4 from the Introduction.
 
-In `m3_full` there is one laptop (row 1192,
-brand Samsung) which is only
-one with a Samsung CPU and
+In `m3_full` there the only one laptop (row 1192,
+brand Samsung) which is the only one
+with a Samsung CPU and
 only one with an ARM GPU.
 Its own dummy variables fit it perfectly, so its leverage
 is 1.
 With leverage 1 the HC3 robust standard errors cannot be computed.
-Because of this we refit `m3_full` without this laptop (`diag_m3`, N = 1274).
+Because of this, we refit `m3_full` without this laptop (`diag_m3`, N = 1274).
 All other coefficients and usual SE stay the same
 (the largest difference is 9.9e-14).
 All diagnostics below use `diag_m3`.
@@ -580,7 +580,7 @@ Each step from m1_base to m4_inter improves the fit,
 and the F-tests confirm this.
 Backward stepwise selection drops PrimaryStorage, Touchscreen.
 Stepwise selection ignores theory and can create omitted variable bias,
-so we use it only as a hint. `m3_full` stays the main model.
+so we use it only as a hint.
 
 Our recommendation is as follows.
 `m3_full` is the main model, because the Results
@@ -816,7 +816,7 @@ listed prices, not sales.
 
 We do not observe CPU model,
 GPU model, battery life or benchmark
-scores. Because of this part of the effect
+scores. Because of this, part of the effect
 of RAM may reflect overall performance.
 The results show associations between
 characteristics and prices, not causal effects.
