@@ -88,21 +88,43 @@ knitr::kable(
   caption = "Joint Significance of Regressor Blocks in Full Model"
 )
 ```
-### Preliminary Interpretation of Results
+## Interpretation of Results
 
-> **[DRAFT — Temporary summary for Module 5 handoff; narrative text to be refined]**
+### Model Fit and Joint Significance
 
-```{r m4-inline-helpers, include = FALSE}
-ols_b <- coef(m3_full)
-ols_pct <- function(b) round(100 * (exp(b) - 1), 1)
-```
+- For all three models, the number of observations is $N = 1,275$, and both $R^2$ and adjusted $R^2$ ($\bar{R}^2$) rise with each sequential extension.
+- Adjusted $R^2$ increases from $0.549$ in `m1_base` to $0.717$ in `m2_tech` and $0.784$ in `m3_full`, while regular $R^2$ rises from $0.550$ to $0.721$ and $0.788$, respectively. We primarily rely on $\bar{R}^2$, because regular $R^2$ never decreases when additional variables are added, whereas $\bar{R}^2$ penalizes the inclusion of extra regressors.
+- The Residual Sum of Squares ($RSS$) drops from $219.99$ in the baseline model to $136.72$ in `m2_tech` and $103.58$ in `m3_full`, indicating a more than twofold reduction in unexplained variation.
+- The overall $F$-statistics are $F = 389$, $216$, and $166$ for Models 1, 2, and 3, respectively, all with $p < 0.001$. We therefore reject the null hypothesis ($H_0$) that all slope coefficients are jointly equal to zero in each specification.
+- Nested $F$-tests confirm that both model extensions are statistically justified: adding 11 hardware parameters from `m1_base` to `m2_tech` yields $F(11, 1259) = 91.07$ ($p < 0.05$), and adding the two categorical blocks `TypeName` and `Company_grp` (13 parameters in total) from `m2_tech` to `m3_full` yields $F(13, 1246) = 30.67$ ($p < 0.05$).
+- Type II ANOVA tests on the full model (`m3_full`) show that the categorical blocks `PrimaryStorageType` ($F = 55.72$), `TypeName` ($F = 45.38$), `CPU_company` ($F = 62.95$), and `Company_grp` ($F = 14.08$) are each jointly significant ($p < 0.001$, well below the 5% level). In contrast, `GPU_company` is not statistically significant even at the 10% level ($F = 2.19$, $p = 0.112$).
+- The p-values in this section use usual standard errors. The Diagnostics section shows that with HC3 standard errors only the IPS panel and the brand group Other lose significance at the 5% level.
 
-**Model fit and joint tests.** Across the three nested specifications ($N = `r nobs(m3_full)`$), adjusted $R^2$ increases from `r round(summary(m1_base)$adj.r.squared, 3)` in `m1_base` to `r round(summary(m2_tech)$adj.r.squared, 3)` in `m2_tech` and `r round(summary(m3_full)$adj.r.squared, 3)` in `m3_full`. Nested $F$-tests confirm that adding hardware controls ($F = `r round(ols_nested_f$F[2], 2)`$, $p < 0.001$) and segment/brand controls ($F = `r round(ols_nested_f$F[3], 2)`$, $p < 0.001$) significantly improves explanatory power.
+### Main Regressors
 
-**Core regressors (`m3_full`, *ceteris paribus*).**
-* **RAM (`Ram`):** Each additional 1 GB of RAM increases predicted price by approximately `r round(100 * ols_b["Ram"], 1)`% (`r ols_pct(ols_b["Ram"])`% exact, $p < 0.001$). The drop from `r round(coef(m1_base)["Ram"], 3)` in `m1_base` to `r round(ols_b["Ram"], 3)` in `m3_full` reflects reduced omitted variable bias.
-* **Weight (`Weight`):** Statistically insignificant in `m1_base` and `m2_tech`, weight becomes positive and significant in `m3_full` ($\hat{\beta} = `r round(ols_b["Weight"], 3)`$, $p < 0.05$): within a given segment and screen size, +1 kg is associated with a `r ols_pct(ols_b["Weight"])`% higher price.
-* **Screen diagonal (`Inches`):** Carries a negative and significant effect ($\hat{\beta} = `r round(ols_b["Inches"], 3)`$, $p < 0.01$), implying a `r abs(ols_pct(ols_b["Inches"]))`% lower price per additional inch when resolution, weight, and segment are held fixed (lower pixel density and portability).
-* **Screen width (`I(ScreenW/100)`):** Highly significant ($\hat{\beta} = `r round(ols_b["I(ScreenW/100)"], 3)`$, $p < 0.001$); each additional 100 horizontal pixels raises predicted price by roughly `r ols_pct(ols_b["I(ScreenW/100)"])`%, while upgrading from HD ($1366\text{ px}$) to Full HD ($1920\text{ px}$, $+5.54$ hundred pixels) adds `r ols_pct(5.54 * ols_b["I(ScreenW/100)"])`%.
+All interpretations below hold *ceteris paribus*.
 
-**Controls (`m3_full`).** Higher CPU clock speed (`CPU_freq`) increases price by `r ols_pct(0.1 * ols_b["CPU_freq"])`% per $+0.1\text{ GHz}$ ($p < 0.001$). Compared to the modal `SSD` baseline, `HDD` and `Flash Storage` configurations sell at discounts of `r abs(ols_pct(ols_b["PrimaryStorageTypeHDD"]))`% and `r abs(ols_pct(ols_b["PrimaryStorageTypeFlash Storage"]))`% ($p < 0.001$), while `AMD` CPUs carry a `r abs(ols_pct(ols_b["CPU_companyAMD"]))`% discount relative to `Intel` ($p < 0.001$) and an `IPSpanel` adds `r ols_pct(ols_b["IPSpanelYes"])`% ($p < 0.05$). Relative to a standard `Notebook`, price premiums are `r ols_pct(ols_b["TypeNameWorkstation"])`% for `Workstation`, `r ols_pct(ols_b["TypeNameUltrabook"])`% for `Ultrabook`, `r ols_pct(ols_b["TypeName2 in 1 Convertible"])`% for `2 in 1 Convertible`, and `r ols_pct(ols_b["TypeNameGaming"])`% for `Gaming` ($p < 0.001$). Relative to `Dell`, `Apple` (+`r ols_pct(ols_b["Company_grpApple"])`%), `Toshiba` (+`r ols_pct(ols_b["Company_grpToshiba"])`%), and `HP` (+`r ols_pct(ols_b["Company_grpHP"])`%) command significant premiums, whereas `Acer` (`r ols_pct(ols_b["Company_grpAcer"])`%), `Asus` (`r ols_pct(ols_b["Company_grpAsus"])`%), and `Lenovo` (`r ols_pct(ols_b["Company_grpLenovo"])`%) trade at discounts.
+- **`Ram`**: $\hat{\beta} = 0.069^{***} \to 0.046^{***} \to 0.039^{***}$  
+  The effect of adding an additional 1 GB of RAM decreases as we include more variables that better capture differences across laptops, mitigating omitted variable bias. In the full model (`m3_full`), a 1 GB increase in `Ram` is associated with a **3.98% increase** in price ($p < 0.001$).
+- **`Weight`**: $\hat{\beta} = 0.007 \to -0.002 \to 0.072^{*}$  
+  `Weight` becomes statistically significant at the 5% level only after adding segment (`TypeName`) and brand (`Company_grp`) controls in `m3_full`, separating heavy budget or gaming laptops from lightweight ultrabooks. In the full model, a 1 kg increase in `Weight` is associated with a **7.47% increase** in price ($p = 0.012$).
+- **`Inches`**: $\hat{\beta} = -0.037^{*} \to -0.053^{***} \to -0.041^{**}$  
+  The effect of `Inches` remains consistently negative across all specifications, reflecting that—holding weight, horizontal resolution, and product category fixed—a larger screen diagonal implies lower pixel density and reduced portability, while compact form factors command a premium. In the full model, a 1-inch increase in `Inches` is associated with a **4.02% decrease** in price ($p = 0.002$).
+- **`I(ScreenW/100)`**: $\hat{\beta} = 0.0375^{***} \to 0.0231^{***} \to 0.0194^{***}$  
+  `ScreenW` is divided by 100 (`I(ScreenW/100)`) so that the estimated coefficient represents the effect of a 100-pixel increase, making it more readable without changing statistical significance ($t$-statistics, $p$-values, or $R^2$). The coefficient declines as additional controls are introduced. In the full model, an upgrade from HD (1366 px) to Full HD (1920 px)—an increase of $5.54$ hundred pixels—is associated with an **11.35% increase** in price ($100 \cdot [e^{5.54 \times 0.0194} - 1]$; $p < 0.001$), or roughly **1.96%** per additional 100 pixels.
+
+### Hardware Controls
+
+All interpretations below hold *ceteris paribus* in `m3_full`, with categorical variables measured relative to their baseline groups (`SSD` for storage type, `No` for display features, and `Intel` for both CPU and GPU).
+- **`CPU_freq`**: $\hat{\beta} = 0.340^{***} \to 0.277^{***}$  
+  Processor clock speed is one of the strongest hardware price drivers ($p < 0.001$). In the full model, a $0.1\text{ GHz}$ increase in `CPU_freq` is associated with a **2.81% increase** in price (or **31.92%** for a full $1\text{ GHz}$ increase).
+- **`PrimaryStorageType`** (baseline: `SSD`): `HDD` ($-0.305^{***} \to -0.280^{***}$), `Flash Storage` ($-0.500^{***} \to -0.475^{***}$), `Hybrid` ($-0.173 \to -0.113$)  
+  Storage technology has a large and highly significant effect ($p < 0.001$). Compared to `SSD`, laptops with `HDD` and `Flash Storage` are associated with a **24.42% decrease** and **37.81% decrease** in price, respectively. `Hybrid` storage is statistically insignificant, likely due to its small number of observations.
+- **`PrimaryStorage`**: $\hat{\beta} = 0.000 \to 0.000$  
+  Raw storage capacity is statistically insignificant ($p = 0.224$) once storage type is controlled for, showing that buyers pay primarily for faster storage technology (`SSD`) rather than sheer gigabyte volume.
+- **`IPSpanel` & `Touchscreen`** (baseline: `No`): `IPSpanelYes` ($0.067^{**} \to 0.042^{*}$), `TouchscreenYes` ($0.044 \to -0.039$)  
+  Having an IPS panel remains statistically significant at the 5% level ($p = 0.047$) and is associated with a **4.29% increase** in price. In contrast, `Touchscreen` is statistically insignificant ($p = 0.339$), because its price effect is absorbed once the `2 in 1 Convertible` segment is added in `m3_full`.
+- **`CPU_company`** (baseline: `Intel`): `AMD` ($-0.463^{***} \to -0.393^{***}$), `Samsung` ($-0.007 \to 0.045$)  
+  Laptops with `AMD` processors are associated with a **32.50% decrease** in price compared to `Intel` ($p < 0.001$). The `Samsung` dummy is statistically insignificant because it represents only a single observation in the dataset (which is also aliased with `GPU_companyARM`).
+- **`GPU_company`** (baseline: `Intel`): `Nvidia` ($0.065^{*} \to 0.049^{+}$), `AMD` ($-0.003 \to -0.019$)  
+  Once segment and brand controls are included, `GPU_companyNvidia` drops to marginal significance at the 10% level (**5.02% increase**), while `AMD` remains insignificant. Overall, the Type II ANOVA test confirms that `GPU_company` is not jointly significant ($F = 2.19$, $p = 0.112$), as dedicated graphics are closely tied to the `Gaming` and `Workstation` categories.
