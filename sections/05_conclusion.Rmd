@@ -4,6 +4,9 @@ Owner: Yelyzaveta. Only the owner edits this file.
 No YAML header in this file. It is a child of main_report.Rmd.
 
 Uses m1_base, m2_tech, m3_full (03_ols_models.Rmd) and df_clean.
+Also reads (does not change) these objects from 04_diagnostics_robust.Rmd:
+diag_me_w_tab, diag_me_ram_tab, diag_whatif, diag_idx_cook, diag_beta.
+If Anastasiia renames them, the names in the m1c-numbers chunk must change too.
 Chunk prefix "m1c-", object prefix "concl_".
 -->
 
@@ -34,6 +37,7 @@ concl_pv <- function(p) {
 concl_hd_fhd <- concl_pct((1920 - 1366) / 100 * concl_b["I(ScreenW/100)"])
 
 # full model again but without the price outliers from the Data section
+concl_n_out <- sum(df_clean$price_outlier)
 concl_no_out <- lm(formula(m3_full), data = df_clean[!df_clean$price_outlier, ])
 concl_b_no <- coef(concl_no_out)
 
@@ -41,27 +45,48 @@ concl_b_no <- coef(concl_no_out)
 concl_r2 <- round(c(summary(m1_base)$adj.r.squared,
                     summary(m2_tech)$adj.r.squared,
                     summary(m3_full)$adj.r.squared), 2)
+
+# share of the baseline RAM effect explained by the controls
+concl_ram_share <- round(100 * (1 - concl_b["Ram"] / coef(m1_base)["Ram"]))
+
+# results from the Diagnostics section (04_diagnostics_robust.Rmd)
+# weight effect (% per kg) by laptop type, from m4_inter
+concl_w <- setNames(diag_me_w_tab$Effect_pct, diag_me_w_tab$Type)
+# RAM effect (% per GB) for HD and 4K screens, from m4_inter
+concl_ram_hd <- diag_me_ram_tab$Effect_pct[diag_me_ram_tab$Screen == "HD (1366)"]
+concl_ram_4k <- diag_me_ram_tab$Effect_pct[diag_me_ram_tab$Screen == "4K (3840)"]
+# what-if simulation: mid-range laptop with 8 GB and with 16 GB RAM (euros)
+concl_mid8 <- round(diag_whatif$Estimate[1], -1)
+concl_eur <- round(diag_whatif$Estimate[3], -1)
+# number of laptops with a high Cook's distance
+concl_n_cook <- length(diag_idx_cook)
+# standardized coefficients
+concl_beta <- setNames(round(diag_beta$Beta, 2), diag_beta$Variable)
 ```
 
 # Conclusion
 
-This project asked how RAM, screen diagonal, screen resolution and weight affect the price of a laptop when other hardware, the type of laptop and the brand are held constant. Using `r nobs(m3_full)` laptop models and a log-level hedonic regression, we find that all four characteristics have statistically significant implicit prices in the full model, but only two of them behave as we expected. RAM and resolution raise the price, as predicted. Screen size has a negative implicit price, and weight has a *positive* one, which is the opposite of our hypothesis. All conclusions below use heteroskedasticity-robust standard errors, because the Breusch-Pagan and White tests reject constant error variance (see Diagnostics). We use HC3 standard errors.
+This project asked how RAM, screen diagonal, screen resolution and weight affect the price of a laptop when other hardware, the type of laptop and the brand are held constant. Using `r nobs(m3_full)` laptop models and a log-level hedonic regression, we find that all four characteristics have statistically significant implicit prices in the full model, but only two of them behave as we expected. RAM and resolution raise the price, as predicted. Screen size has a negative implicit price, and weight has a *positive* one, which is the opposite of our hypothesis. All conclusions below use heteroskedasticity-robust (HC3) standard errors, because the Breusch-Pagan and White tests reject constant error variance (see Diagnostics).
 
-**RAM (H1 supported).** Each additional gigabyte of RAM raises the predicted price by about `r concl_pct(concl_b["Ram"])`% (`r concl_pv(concl_p["Ram"])`). For a typical upgrade from 8 GB to 16 GB this means a price premium of about `r concl_pct(8 * concl_b["Ram"])`%. The coefficient falls from `r round(coef(m1_base)["Ram"], 3)` in the baseline model to `r round(concl_b["Ram"], 3)` in the full model, so almost half of the raw RAM effect is explained by the fact that laptops with more memory also have faster processors, SSDs, discrete graphics and premium segments. This is a clear example of omitted variable bias in the baseline model, and it shows why the controls matter.
+**RAM (H1 supported).** Each additional gigabyte of RAM raises the predicted price by about `r concl_pct(concl_b["Ram"])`% (`r concl_pv(concl_p["Ram"])`). For a typical upgrade from 8 GB to 16 GB this means a price premium of about `r concl_pct(8 * concl_b["Ram"])`%. The coefficient falls from `r round(coef(m1_base)["Ram"], 3)` in the baseline model to `r round(concl_b["Ram"], 3)` in the full model, so about `r concl_ram_share`% of the raw RAM effect is explained by the fact that laptops with more memory also have faster processors, SSDs, discrete graphics and premium segments. This is a clear example of omitted variable bias in the baseline model, and it shows why the controls matter. The interaction model in the Diagnostics section adds one detail: one more gigabyte adds about `r concl_ram_hd`% to the price of a laptop with an HD screen but only about `r concl_ram_4k`% for a 4K screen. So memory adds less to the price of laptops that already have a sharp screen.
 
 **Screen resolution (H4 supported).** Every additional 100 horizontal pixels raises the price by about `r concl_pct(concl_b["I(ScreenW/100)"])`% (`r concl_pv(concl_p["I(ScreenW/100)"])`). Moving from an HD screen (1366 px) to a Full HD screen (1920 px) is therefore associated with a price about `r concl_hd_fhd`% higher, all else equal. In other words, buyers pay for the quality of the screen, not for its size.
 
 **Screen diagonal (ambiguous prior, negative effect found).** Holding resolution, weight, segment and brand constant, one more inch of screen is associated with a price about `r abs(concl_pct(concl_b["Inches"]))`% *lower* (`r concl_pv(concl_p["Inches"])`). This agrees with Şentürk and Erdem (2010). Because resolution is already in the model, a larger diagonal at the same resolution means a lower pixel density, and large 15.6" screens are typical of mass-market models. The result does not mean that big laptops are cheap in general. It means that, once we account for what is inside the laptop, the extra inches themselves do not carry a premium.
 
-**Weight (H3 rejected).** Weight has no significant effect in the baseline and hardware models, but in the full model one extra kilogram is associated with a price about `r concl_pct(concl_b["Weight"])`% *higher* (`r concl_pv(concl_p["Weight"])`). We expected the opposite. The change in the coefficient across models explains this. Weight is strongly linked to the type of laptop: ultrabooks are light and expensive, while gaming laptops and workstations are heavy and expensive. Without segment controls these effects cancel out. Once we compare laptops *within* the same segment and brand, a heavier laptop more often has things that add both weight and cost, such as a larger battery, a stronger cooling system or a metal body. The interaction model in the Diagnostics section supports this. Within ultrabooks one extra kilogram lowers the price by about 30%, and within 2 in 1 convertibles by about 22%, as H3 expects. For gaming laptops the effect is positive (about +10% per kg), and for standard notebooks it is not significant. So the portability premium exists, but only in the light segments. The weight effect in the full model is also the least precise of the four (significant only at the 5% level), so it should be read with caution. This finding is close to Shkolnyi (2021), who found that the sign of the weight effect differs between laptop segments.
+**Weight (H3 rejected).** Weight has no significant effect in the baseline and hardware models, but in the full model one extra kilogram is associated with a price about `r concl_pct(concl_b["Weight"])`% *higher* (`r concl_pv(concl_p["Weight"])`). We expected the opposite. The change in the coefficient across models explains this. Weight is strongly linked to the type of laptop: ultrabooks are light and expensive, while gaming laptops and workstations are heavy and expensive. Without segment controls these effects cancel out. Once we compare laptops *within* the same segment and brand, a heavier laptop more often has things that add both weight and cost, such as a larger battery, a stronger cooling system or a metal body. The interaction model in the Diagnostics section supports this. Within ultrabooks one extra kilogram lowers the price by about `r abs(concl_w["Ultrabook"])`%, and within 2 in 1 convertibles by about `r abs(concl_w["2 in 1 Convertible"])`%, as H3 expects. For gaming laptops the effect is positive (about +`r concl_w["Gaming"]`% per kg), and for standard notebooks it is not significant. So the portability premium exists, but only in the light segments. The weight effect in the full model is also the least precise of the four (significant only at the 5% level), so it should be read with caution. This finding is close to Shkolnyi (2021), who found that the effect of weight differs between laptop segments.
 
-The results are stable in three ways. First, the adjusted $R^2$ grows from `r concl_r2[1]` in the baseline model to `r concl_r2[2]` and `r concl_r2[3]` as hardware and then segment and brand controls are added, while the signs of RAM, resolution and screen size do not change. Second, re-estimating the full model without the price outliers flagged in the Data section barely changes the four main coefficients (for example, RAM `r round(concl_b_no["Ram"], 4)` instead of `r round(concl_b["Ram"], 4)`, weight `r round(concl_b_no["Weight"], 4)` instead of `r round(concl_b["Weight"], 4)`). Third, without the 65 laptops with a high Cook's distance, the four main coefficients keep their sign and significance (see Diagnostics).
+**Controls.** The controls mostly have the signs we expected. A higher CPU frequency raises the price, an HDD instead of an SSD lowers it, and Workstation, Ultrabook, 2 in 1 Convertible and Gaming laptops cost more than standard notebooks with the same characteristics. Among brands, Acer, Asus and Lenovo are cheaper than Dell, while Apple, Toshiba and HP are more expensive. Netbooks are not significantly different from standard notebooks.
+
+The results are stable in three ways. First, the adjusted $R^2$ grows from `r concl_r2[1]` in the baseline model to `r concl_r2[2]` and `r concl_r2[3]` as hardware and then segment and brand controls are added, while the signs of RAM, resolution and screen size do not change. Second, re-estimating the full model without the price outlier flagged in the Data section (`r concl_n_out` laptop) barely changes the four main coefficients (for example, RAM `r format(round(concl_b_no["Ram"], 4), nsmall = 4)` instead of `r format(round(concl_b["Ram"], 4), nsmall = 4)`, weight `r format(round(concl_b_no["Weight"], 4), nsmall = 4)` instead of `r format(round(concl_b["Weight"], 4), nsmall = 4)`). Third, without the `r concl_n_cook` laptops with a high Cook's distance, the four main coefficients keep their sign and significance (see Diagnostics).
+
+The Diagnostics section also shows the limits of `m3_full`. The RESET test rejects its functional form, and the interaction model `m4_inter` fits the data better. We keep `m3_full` as the main model for the answers above, and we use `m4_inter` to read the effects of weight and RAM in more detail.
 
 ## Practical implications
 
-For **buyers**, the results give a rough benchmark for judging whether a premium is fair. Paying about a third more for a laptop that differs only by doubling RAM from 8 to 16 GB (about 370 euros for a mid-range laptop of about 1,000 euros) is in line with the market, but if the laptop allows a memory upgrade, buying more RAM separately may be cheaper. A Full HD screen adds about a tenth to the price and is one of the main quality differences between budget and mid-range models. A bigger screen by itself is not a sign of a better laptop, and a light laptop is more expensive mainly because it belongs to a premium segment. Brand also matters on its own: relative to Dell, Apple laptops are about `r concl_pct(concl_b["Company_grpApple"])`% more expensive and Acer laptops about `r abs(concl_pct(concl_b["Company_grpAcer"]))`% cheaper for the same characteristics.
+For **buyers**, the results give a rough benchmark for judging whether a premium is fair. Paying about `r concl_pct(8 * concl_b["Ram"])`% more for a laptop that differs only by doubling RAM from 8 to 16 GB is in line with the market. The simulation in the Diagnostics section puts this at about `r concl_eur` euros for a mid-range laptop that costs about `r concl_mid8` euros with 8 GB. Still, if the laptop allows a memory upgrade, buying more RAM separately may be cheaper. A Full HD screen adds about `r concl_hd_fhd`% to the price and is one of the main quality differences between budget and mid-range models. A bigger screen by itself is not a sign of a better laptop. A light laptop is more expensive mainly because it belongs to a premium segment, although within ultrabooks and 2 in 1 convertibles a lighter model also costs more. Brand also matters on its own: relative to Dell, Apple laptops are about `r concl_pct(concl_b["Company_grpApple"])`% more expensive and Acer laptops about `r abs(concl_pct(concl_b["Company_grpAcer"]))`% cheaper for the same characteristics. The Apple premium is smaller than the 46% that Shkolnyi (2021) found for the Ukrainian market.
 
-For **sellers and retailers**, the estimated implicit prices can be used to price a new configuration or to check whether an existing model is over- or under-priced compared with laptops with similar characteristics. For **statistical offices**, the results confirm that RAM, resolution and processor characteristics explain most of the price variation, so they are the main candidates for quality adjustment in a laptop price index.
+For **sellers and retailers**, the estimated implicit prices can be used to price a new configuration or to check whether an existing model is over- or under-priced compared with laptops with similar characteristics. For **statistical offices**, the standardized coefficients in the Diagnostics section show that RAM (`r concl_beta["RAM"]`), CPU frequency (`r concl_beta["CPU frequency"]`) and screen resolution (`r concl_beta["Screen width"]`) have the largest effects on price, so they are the main candidates for quality adjustment in a laptop price index.
 
 ## Further research
 
@@ -92,3 +117,5 @@ Rosen, S. (1974). Hedonic prices and implicit markets: Product differentiation i
 Shkolnyi, M. (2021). *Estimation of hedonic pricing model for the Ukrainian market of laptops* (Master's thesis). Kyiv School of Economics.
 
 Şentürk, İ., & Erdem, C. (2010). Factors affecting the notebook computer prices in Turkey: A hedonic analysis. *The Empirical Economics Letters*, 9(6).
+
+Wagih, O. (2024). *Laptop prices* [Data set]. Kaggle. <https://www.kaggle.com/datasets/owm4096/laptop-prices>
