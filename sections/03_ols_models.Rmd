@@ -88,6 +88,7 @@ knitr::kable(
   caption = "Joint Significance of Regressor Blocks in Full Model"
 )
 ```
+
 ### Preliminary Interpretation of Results
 
 > **[DRAFT — Temporary summary for Module 5 handoff; narrative text to be refined]**
