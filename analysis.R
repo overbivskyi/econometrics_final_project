@@ -106,17 +106,19 @@ dim(df_clean)
 ## ----m2-types-----------------------------------------------------------------
 clean_type_vars <- c("Price_euros", "ln_price", "Ram", "Inches", "Weight", "ScreenW",
                      "CPU_freq", "Company_grp", "CPU_company", "TypeName",
-                     "IPSpanel", "Touchscreen")
+                     "IPSpanel", "Touchscreen", "GPU_company", "PrimaryStorage",
+                     "PrimaryStorageType")
 clean_types <- data.frame(
   Variable = clean_type_vars,
   R_class = sapply(df_clean[clean_type_vars], function(x) class(x)[1]),
   Type = c("Continuous", "Continuous", "Discrete numeric", "Continuous", "Continuous",
            "Discrete numeric", "Continuous", "Categorical", "Categorical", "Categorical",
-           "Binary", "Binary"),
+           "Binary", "Binary", "Categorical", "Discrete numeric", "Categorical"),
   Role = c("Dependent (levels)", "Dependent (log)", "Main regressor", "Main regressor",
            "Main regressor", "Main regressor", "Control", "Control (brand)",
            "Control (CPU brand)", "Control (segment)", "Control (screen quality)",
-           "Control (screen quality)")
+           "Control (screen quality)", "Control (GPU brand)", "Control (storage size)",
+           "Control (storage type)")
 )
 knitr::kable(clean_types, row.names = FALSE, caption = "Types and roles of the main variables")
 
@@ -250,11 +252,6 @@ knitr::kable(
   digits = 4,
   caption = "Joint Significance of Regressor Blocks in Full Model"
 )
-
-
-## ----m4-inline-helpers, include = FALSE---------------------------------------
-ols_b <- coef(m3_full)
-ols_pct <- function(b) round(100 * (exp(b) - 1), 1)
 
 
 
