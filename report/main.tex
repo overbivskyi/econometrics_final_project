@@ -1,0 +1,1363 @@
+% =====================================================================
+% Hedonic Pricing of Laptops - final report
+% Compile on macOS (MacTeX):  latexmk -pdf main.tex
+% or run pdflatex main.tex twice (for the table of contents and links).
+% Figures are in the folder figures/ next to this file.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Fonts and encoding ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}                  % Palatino for text and maths
+\usepackage[scaled=0.92]{helvet}       % sans serif for headings
+\usepackage{microtype}
+\renewcommand{\ttdefault}{lmtt}      % lighter typewriter font for variable names
+
+% ---------- Page layout ----------
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.12}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+% ---------- Colours ----------
+\usepackage[table]{xcolor}
+\definecolor{accent}{HTML}{2C5F8A}
+\definecolor{lightaccent}{HTML}{EAF0F6}
+\definecolor{midgrey}{HTML}{6B6B6B}
+\definecolor{darkaccent}{HTML}{1B3A57}
+\definecolor{warmaccent}{HTML}{E07A2F}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+
+% ---------- Maths, tables, figures ----------
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,tabularx,array,multirow,threeparttable}
+\usepackage{graphicx}
+\usepackage[labelfont={bf,sf,color=accent},font=small,skip=6pt]{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist{itemsep=0.2em,topsep=0.3em}
+\graphicspath{{figures/}{report/figures/}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+% ---------- Headings ----------
+\usepackage{needspace}
+\usepackage{titlesec}
+\newcommand{\sectionbreak}{\needspace{9\baselineskip}}
+\titleformat{\section}[block]{\sffamily\Large\bfseries\color{darkaccent}}
+  {\tikz[baseline=(n.base)]\node[fill=accent,text=white,rounded corners=3pt,inner sep=4pt,minimum width=1.7em,minimum height=1.5em](n){\thesection};}
+  {0.6em}{}[\vspace{0.15em}{\color{accent}\titlerule[1.2pt]}]
+\titleformat{name=\section,numberless}[block]{\sffamily\Large\bfseries\color{darkaccent}}{}{0pt}{}[\vspace{0.15em}{\color{accent}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{darkaccent}}{\textcolor{accent}{\thesubsection}}{0.7em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{darkaccent}}{\thesubsubsection}{0.7em}{}
+\titleformat{\paragraph}[runin]{\sffamily\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.8em}{0.9em}
+\titlespacing*{\subsection}{0pt}{1.3em}{0.45em}
+\titlespacing*{\paragraph}{0pt}{0.9em}{0.6em}
+
+% ---------- Table of contents ----------
+\usepackage{titletoc}
+\titlecontents{section}[0pt]{\addvspace{0.55em}\sffamily\bfseries\color{darkaccent}}
+  {\makebox[1.8em][l]{\textcolor{accent}{\thecontentslabel}}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.8em]{\sffamily\small\color{black}}
+  {\makebox[2.4em][l]{\thecontentslabel}}{}{\titlerule*[0.7pc]{.}\contentspage}
+
+% ---------- Highlight boxes ----------
+\newtcolorbox{keybox}[1][]{enhanced,colback=lightaccent,colframe=accent,
+  boxrule=0pt,leftrule=3.5pt,arc=2pt,outer arc=2pt,left=10pt,right=10pt,top=7pt,bottom=7pt,
+  before skip=0.9em,after skip=0.9em,
+  fonttitle=\sffamily\bfseries\small,coltitle=accent,colbacktitle=lightaccent,
+  attach title to upper={\par\vspace{0.25em}},#1}
+
+% ---------- Lists ----------
+\setlist[itemize]{label=\textcolor{accent}{\scriptsize$\blacksquare$}}
+\setlist[enumerate]{label=\textcolor{accent}{\sffamily\bfseries\arabic*.}}
+
+% ---------- Tables: coloured rules and shaded header rows ----------
+\arrayrulecolor{accent}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\setlength{\extrarowheight}{1pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\hdr}{\rowcolor{lightaccent}}
+
+% ---------- Header and footer ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\sffamily\small\bfseries\color{accent}Hedonic Pricing of Laptops}
+\fancyhead[R]{\sffamily\small\color{midgrey}\leftmark}
+\fancyfoot[C]{\tikz\node[fill=accent,text=white,rounded corners=2pt,inner sep=3pt,minimum width=1.8em]{\sffamily\footnotesize\bfseries\thepage};}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+
+% ---------- References and links ----------
+\usepackage[authoryear,round]{natbib}
+\setlength{\bibsep}{0.35em}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Hedonic Pricing of Laptops},pdfauthor={KSE Econometrics team}}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------- Short commands ----------
+\newcommand{\var}[1]{\texttt{\small #1}}
+\newcommand{\sig}[1]{$^{#1}$}
+\newcommand{\lt}{$<$}
+\newcommand{\sym}[1]{\rlap{$^{#1}$}}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------- Title page -----------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[darkaccent] (current page.north west) rectangle ([yshift=-10.5cm]current page.north east);
+  \fill[accent] ([yshift=-10.5cm]current page.north west) rectangle ([yshift=-11.1cm]current page.north east);
+  \fill[warmaccent] ([yshift=-11.1cm]current page.north west) rectangle ([yshift=-11.3cm,xshift=7cm]current page.north west);
+  \node[anchor=north west,text width=15.5cm,align=left,text=white] at ([xshift=2.5cm,yshift=-2.6cm]current page.north west) {%
+    {\sffamily\small\bfseries\color{lightaccent} FINAL PROJECT \textbar{} INTRODUCTION TO ECONOMETRICS\par}
+    \vspace{0.9cm}
+    {\sffamily\bfseries\fontsize{30}{36}\selectfont Hedonic Pricing\\[0.1em] of Laptops\par}
+    \vspace{0.5cm}
+    {\sffamily\Large\color{lightaccent} The Effect of Technical Characteristics on Price\par}};
+  \node[anchor=south west,text=midgrey] at ([xshift=2.5cm,yshift=1.6cm]current page.south west)
+    {\sffamily\small Kyiv School of Economics};
+\end{tikzpicture}
+
+\vspace*{10.2cm}
+
+\begin{minipage}[t]{0.32\linewidth}
+{\sffamily\bfseries\small\color{accent} TEAM\par}\vspace{0.4em}
+{\sffamily\small
+Yelyzaveta Sholomova\\
+Mariia Karas\\
+Volodymyr Komzol\\
+Vladyslav Yakovliev\\
+Anastasiia Perunova\\
+Oleh Verbivskyi\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.62\linewidth}
+{\sffamily\bfseries\small\color{accent} KEY NUMBERS\par}\vspace{0.4em}
+\begin{tikzpicture}[every node/.style={font=\sffamily}]
+  \foreach \x/\v/\l in {0/1{,}275/laptops, 3.1/+3.9\%/per GB of RAM, 6.2/0.78/adjusted $R^2$}{
+    \node[fill=lightaccent,rounded corners=3pt,minimum width=2.85cm,minimum height=1.9cm] at (\x,0) {};
+    \node[text=darkaccent,font=\sffamily\bfseries\LARGE] at (\x,0.25) {\v};
+    \node[text=midgrey,font=\sffamily\scriptsize] at (\x,-0.5) {\l};
+  }
+\end{tikzpicture}
+\end{minipage}
+
+\vfill
+\begin{keybox}[title=ABSTRACT]
+\setstretch{1.08}\small
+We estimate a log-level hedonic price model for 1,275 laptop models sold around 2017--2018. The research question is how RAM, screen diagonal, screen resolution and weight affect the price of a laptop when other hardware, laptop type and brand are held constant. In the full model with heteroskedasticity-robust (HC3) standard errors, one more gigabyte of RAM raises the price by about 3.9\% and 100 more horizontal pixels raise it by about 2.0\%. One more inch of screen lowers the price by about 4.0\%. Weight has a positive implicit price of about 7.5\% per kilogram, which is the opposite of our hypothesis. An interaction model shows that the weight effect depends on the segment: it is negative for ultrabooks and convertibles and positive for gaming laptops. The adjusted $R^2$ of the full model is 0.78.
+\end{keybox}
+\vspace{1.2cm}
+\end{titlepage}
+
+% ---------------------------- Contents -------------------------------
+\begingroup
+\hypersetup{linkcolor=black}
+\setstretch{1.0}\setlength{\parskip}{0pt}
+\tableofcontents
+\markboth{Contents}{}
+\endgroup
+\clearpage
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+When people buy a laptop, they do not really pay for ``a laptop''. They pay for a set of features: how much memory it has, how big and sharp the screen is, what processor and storage it uses, which brand made it and how heavy it is. So the price gap between two models should tell us how much the market values the difference in these features.
+
+This question matters for several groups. For a student or a household, a laptop is one of the most expensive things they buy, and it is not easy to tell whether paying extra for more RAM or a better screen makes sense. Sellers face the same question from the other side when they set the price of a new configuration. Statistical offices need the answer too. Computer prices go down fast while quality goes up, so a price index has to separate a pure price change from a change in quality. In economics this is usually done with a hedonic pricing model, where the price of a product is broken down into implicit prices of its characteristics.
+
+We estimate such a model for laptops. Our data is the Kaggle ``Laptop Prices'' dataset with 1,275 laptop models and 23 variables. It is a cross-section of models sold around 2017--2018, with prices in euros. Our research question is:
+
+\begin{keybox}[title=RESEARCH QUESTION]
+\itshape\large How do RAM, screen diagonal, screen resolution and weight affect the price of a laptop when other hardware, laptop type and brand are held constant?
+\end{keybox}
+
+We chose these four characteristics because buyers see them first in any product listing and can easily compare them between models. The other characteristics (processor, graphics card, storage type, laptop type and brand) are not the focus of the project. Still, we include them as controls, since they are correlated with our four main variables and leaving them out would bias the estimates. The model is log-level, so each coefficient can be read as an approximate percentage change in price.
+
+The rest of the report goes as follows. \Cref{sec:lit} covers hedonic price theory and earlier studies of computer and laptop prices, which we used to set our hypotheses. \Cref{sec:data,sec:eda} describe the dataset, how we cleaned it and the main patterns we found. \Cref{sec:method} presents three nested OLS models, starting with the four main characteristics only and ending with a full model that adds hardware, segment and brand controls. \Cref{sec:results} interprets the implicit prices. \Cref{sec:diag} checks the OLS assumptions and how robust the results are, tests two interactions and simulates the prices of typical laptops. \Cref{sec:limits} lists the main limits of our analysis. \Cref{sec:concl} answers the research question and discusses what the results mean in practice.
+
+\subsection{Hypotheses}
+\label{sec:hyp}
+
+We set the expected signs before running the models, based on the literature below and on how laptops are made and sold. Each hypothesis is tested with $H_0\colon \beta_j = 0$ in the full model (\var{m3\_full}). This means the expected sign is the effect of one characteristic when the other characteristics, the laptop type and the brand stay the same.
+
+\begin{table}[H]
+\centering\small
+\caption{Hypotheses and expected signs}
+\label{tab:hyp}
+\begin{tabularx}{\linewidth}{@{}l l c L@{}}
+\toprule
+\hdr  & Variable & Expected sign & Reason \\
+\midrule
+H1 & \var{Ram} (GB) & $+$ & More memory lets a laptop run more programs at the same time, and every listing shows it. It also costs the producer more. Every empirical study we read finds a positive and significant effect of RAM on price. \\
+\addlinespace
+H2 & \var{Inches} (screen diagonal) & unclear & Buyers value a bigger screen, so the effect could be positive. But with the same resolution a bigger screen has fewer pixels per inch. Cheap mass-market laptops are often 15.6'', while premium ones are usually 13--14''. \citet{senturk2010} find a negative effect of screen size. Once resolution and laptop type are controlled for, we do not have a clear expectation. \\
+\addlinespace
+H3 & \var{Weight} (kg) & $-$ & Buyers value portability, and a light laptop needs more expensive materials and parts. So if everything else is the same, a lighter laptop should cost more. \citet{shkolnyi2021} finds a negative effect of weight on laptop prices in Ukraine. \\
+\addlinespace
+H4 & \var{ScreenW} (horizontal pixels) & $+$ & Higher resolution means a sharper picture and usually a better display (Full HD, QHD or 4K). It is also more expensive to make. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For the controls we expect the usual signs. A higher CPU frequency, an SSD instead of an HDD and premium segments (Ultrabook, Workstation and Gaming) should make a laptop more expensive, while budget brands should be cheaper than the most common brand.
+
+% =====================================================================
+\section{Literature Review}
+\label{sec:lit}
+
+\subsection{Hedonic price theory}
+
+The idea of explaining the price of a product by its characteristics goes back to \citet{court1939}, who looked at car prices. \citet{griliches1961} made it popular in economics. He regressed car prices on horsepower, weight and length and used the results to build quality-adjusted price indexes for cars. \citet{lancaster1966} added the consumer side. In his theory people get utility not from goods themselves but from the characteristics the goods have.
+
+Our main theoretical basis is \citet{rosen1974}. He treats a differentiated product as a vector of measurable characteristics $z = (z_1, \dots, z_n)$ and its market price as a function of them, $P = p(z)$. This hedonic price function comes out of market equilibrium. Consumers choose a bundle of characteristics given their preferences and budget. Producers decide what to make given their costs. $p(z)$ is the price schedule at which both sides match. The partial derivative $\partial p(z) / \partial z_i$ is the implicit (hedonic) price of characteristic $i$, so it shows how much more the market charges for one more unit of it.
+
+Two things from Rosen's model matter for how we read our results. First, hedonic coefficients are not the same as consumer valuations or production costs. They describe the equilibrium price schedule, which depends on both demand and supply. Second, theory does not say which functional form $p(z)$ should have, and it does not have to be linear. Most empirical papers use a semi-log (log-level) form, with log price on the left and characteristics in levels on the right. This form fits the right-skewed price distribution, lets the implicit price of a feature grow with the price of the product and gives coefficients that read as percentage effects. For dummy variables the exact percentage effect is $100 \cdot (e^{\beta} - 1)$, not $100 \cdot \beta$ \citep{halvorsen1980}. We use this conversion when we interpret the results.
+
+\subsection{Earlier studies of computer and laptop prices}
+
+Personal computers are one of the most common applications of hedonic methods, because their quality changes so quickly that simple average prices are misleading. \citet{berndt1995} estimated hedonic price equations for US personal computers in 1989--1992. They showed that quality-adjusted prices fell by about 30\% a year, much faster than average list prices. They also found that the hedonic coefficients are different for desktops and mobile computers, which is one more reason to model laptops separately. \citet{berndt2001} extended this to 25 years of desktop and mobile PC prices and found that the coefficients on characteristics change over time. \citet{pakes2003} gave a theoretical justification for hedonic price indexes in markets with a limited number of differentiated products. Using PC data, he showed that they correct the upward bias of matched-model indexes.
+
+Some studies look only at laptops. \citet{baker1997} estimated quality-adjusted price indexes for portable computers in the US and found that RAM, hard disk size, display size, operating system, weight, volume and brand all affect the price. \citet{chwelos2003} built hedonic indexes for laptops in the 1990s and compared two ways to measure performance: benchmark scores and technical proxies like processor speed and memory. The proxies turned out to be close to the benchmarks. This is useful for us, since our data has no benchmark scores and we also rely on technical proxies (RAM, CPU frequency and the CPU and GPU manufacturer).
+
+Studies of newer and non-US markets agree on memory, but the results for size are mixed. \citet{senturk2010} estimated a hedonic model for 706 notebooks sold in Turkey. RAM, hard disk size, processor speed and the Sony brand increased the price, while a bigger screen and some brands (Asus, Dell and MSI) reduced it. \citet{shkolnyi2021} estimated a log-level hedonic model in his KSE master's thesis, using about 2,000 laptops scraped from the Ukrainian retailer Rozetka. He found strong positive effects of RAM and a negative effect of weight in the full sample (about $-7\%$ per kg). Brand effects were also large, with Apple about 46\% more expensive than the base brand. In addition, the effect of weight was different across laptop segments, so segment controls seem important when estimating the implicit price of weight.
+
+\subsection{What our study adds}
+
+Overall, the literature agrees that memory and processor characteristics have strong positive implicit prices. For physical characteristics like screen size and weight, the results depend on the market and on the controls used. Many earlier papers focus on price indexes over time rather than on the implicit prices themselves, and many use data from the 1990s, when laptops were still a niche product. We estimate the implicit prices of RAM, screen size, resolution and weight on a cross-section of more recent laptops. We also follow how these estimates change when we first add hardware controls and then segment and brand controls. This shows how much of the raw link between, for example, weight and price comes from the type of laptop rather than from weight itself.
+
+% =====================================================================
+\section{Data}
+\label{sec:data}
+
+\subsection{Data source}
+
+We use the Kaggle ``Laptop Prices'' dataset, a cleaned, machine-friendly version of a widely used laptop price dataset. Each row is one laptop model or configuration, so the data are a cross-section. There is no date variable, but the hardware (Intel 6th--8th generation CPUs, Nvidia GTX 10-series GPUs, Windows 10) suggests the data come from 2017--2018. The raw data contain 1,275 laptops and 23 variables. The dependent variable is the retail price in euros (\var{Price\_euros}).
+
+\subsection{Data quality}
+
+We first checked the data for missing values, empty entries, duplicates and impossible values. The data contain no missing values, no empty text entries and no duplicate rows. None of the numeric variables has impossible values (\cref{tab:checks}): all prices and RAM sizes are positive, screen sizes and weights are within realistic laptop ranges, every screen is wider than it is tall, and all CPU frequencies are realistic.
+
+\begin{table}[H]
+\centering\small
+\caption{Checks for impossible or implausible values}
+\label{tab:checks}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\hdr Check & Rows \\
+\midrule
+\var{Price\_euros} $\leq 0$ & 0 \\
+\var{Ram} $\leq 0$ & 0 \\
+\var{Inches} outside 10--20 & 0 \\
+\var{Weight} outside 0.5--5 kg & 0 \\
+\var{ScreenW} smaller than \var{ScreenH} & 0 \\
+\var{CPU\_freq} outside 0.5--4.5 GHz & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Some categorical variables needed recoding. The operating systems ``Mac OS X'' (8 laptops) and ``macOS'' (13 laptops) are the same system under two names, so we merged them into ``macOS''. The yes/no variables (\var{Touchscreen}, \var{IPSpanel}, \var{RetinaDisplay}) were converted to factors with ``No'' as the reference level. Some brands appear only a few times (11 brands have fewer than 10 laptops), which would give very imprecise brand dummies. So we created \var{Company\_grp}, where these brands are grouped as ``Other''.
+
+\subsection{Outliers}
+
+Using the $1.5 \times \text{IQR}$ rule, 28 laptops are outliers in price in euros, but only 1 remains an outlier after the log transformation. The most expensive laptops (up to 6,099 euros) are real high-end workstations and gaming laptops, not data errors, and the same holds for the laptops with the most RAM (up to 64 GB). Removing them would cut off the top of the market and could bias the estimates, so we \textbf{keep all observations}. Instead, we use the log of price, which reduces their influence, and we add a flag \var{price\_outlier} so that later sections can check whether the results change without them.
+
+\subsection{Cleaned dataset and types of variables}
+
+The cleaned dataset has 1,275 laptops and 26 variables. It contains the new dependent variable $\var{ln\_price} = \ln(\var{Price\_euros})$, the recoded factors, \var{Company\_grp} and \var{price\_outlier}. For every categorical variable, the most common category is the reference level, so the dummy coefficients compare each category with the most typical laptop.
+
+\begin{table}[H]
+\centering\small
+\caption{Types and roles of the main variables}
+\label{tab:types}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\hdr Variable & Type & Role \\
+\midrule
+\var{Price\_euros} & Continuous & Dependent (levels) \\
+\var{ln\_price} & Continuous & Dependent (log) \\
+\var{Ram} & Discrete numeric & Main regressor \\
+\var{Inches} & Continuous & Main regressor \\
+\var{Weight} & Continuous & Main regressor \\
+\var{ScreenW} & Discrete numeric & Main regressor \\
+\var{CPU\_freq} & Continuous & Control \\
+\var{Company\_grp} & Categorical & Control (brand) \\
+\var{CPU\_company} & Categorical & Control (CPU brand) \\
+\var{TypeName} & Categorical & Control (segment) \\
+\var{IPSpanel} & Binary & Control (screen quality) \\
+\var{Touchscreen} & Binary & Control (screen quality) \\
+\var{GPU\_company} & Categorical & Control (GPU brand) \\
+\var{PrimaryStorage} & Discrete numeric & Control (storage size) \\
+\var{PrimaryStorageType} & Categorical & Control (storage type) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dependent variable is price, used in logs (\var{ln\_price}). The four main regressors are RAM, screen diagonal, weight and screen width in pixels. RAM and screen width are numeric but take only a few typical values (for example 4, 8 or 16 GB, and 1366 or 1920 pixels). The control variables are brand, CPU brand and frequency, GPU brand, storage size and storage type, laptop type and screen quality (IPS panel, touchscreen). We include them to reduce omitted variable bias. Storage size (\var{PrimaryStorage}, in GB) is numeric but takes only a few typical values (for example 128, 256 or 512 GB).
+
+\subsection{Descriptive statistics}
+
+\begin{table}[H]
+\centering\small
+\caption{Descriptive statistics of the numeric variables ($N = 1{,}275$)}
+\label{tab:desc}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\hdr Variable & Mean & SD & Median & Min & Max \\
+\midrule
+Price, euros (\var{Price\_euros}) & 1134.97 & 700.75 & 989.00 & 174.00 & 6099.00 \\
+Log price (\var{ln\_price}) & 6.85 & 0.62 & 6.90 & 5.16 & 8.72 \\
+RAM, GB (\var{Ram}) & 8.44 & 5.10 & 8.00 & 2.00 & 64.00 \\
+Screen diagonal, inches (\var{Inches}) & 15.02 & 1.43 & 15.60 & 10.10 & 18.40 \\
+Weight, kg (\var{Weight}) & 2.04 & 0.67 & 2.04 & 0.69 & 4.70 \\
+Screen width, px (\var{ScreenW}) & 1900.04 & 493.35 & 1920.00 & 1366.00 & 3840.00 \\
+Screen height, px (\var{ScreenH}) & 1073.90 & 283.88 & 1080.00 & 768.00 & 2160.00 \\
+CPU frequency, GHz (\var{CPU\_freq}) & 2.30 & 0.50 & 2.50 & 0.90 & 3.60 \\
+Primary storage, GB (\var{PrimaryStorage}) & 444.52 & 365.54 & 256.00 & 8.00 & 2048.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The average laptop costs 1,135 euros, while the median is 989 euros. The mean is above the median because price is right-skewed: most laptops are in the middle of the market, but a few very expensive models pull the mean up. After the log transformation the mean (6.85) and the median (6.90) of \var{ln\_price} are much closer, so the distribution is more symmetric. The average laptop has 8.4 GB of RAM (from 2 to 64 GB), a 15.0-inch screen (from 10.1 to 18.4), weighs 2.04 kg (from 0.69 to 4.7 kg) and has a screen width of about 1,900 pixels (from 1,366 to 3,840). About 28\% of laptops have an IPS panel, 15\% have a touchscreen and 1.3\% have a Retina display. \Cref{tab:cat} in the Appendix shows the frequencies of all categorical variables.
+
+% =====================================================================
+\section{Exploratory Data Analysis}
+\label{sec:eda}
+
+\subsection{Distribution of price}
+
+\Cref{fig:hist} shows how laptop prices are spread out. Panel (a) shows prices in euros: most laptops are cheap or mid-range, and a few expensive ones stretch the right tail. Panel (b) shows the same data after taking the natural log. The log version is much more symmetric and close to a bell shape, with the peak in the middle of the range. This supports using \var{ln\_price} as the dependent variable.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{price_hist_a.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{price_hist_b.pdf}
+\caption{Distribution of laptop prices}
+\label{fig:hist}
+\end{figure}
+
+\subsection{Key regressors}
+
+\Cref{fig:scatter} shows how each main regressor relates to log price. Each dot is one laptop, and the red line is a simple linear fit. \var{Ram} has a clear upward relationship with \var{ln\_price}: laptops with more RAM are more expensive, and the points follow the line well. \var{ScreenW} also shows a positive slope. \var{Inches} has an almost flat line, so screen size alone barely explains price. \var{Weight} has only a slight positive slope and a wide cloud of points around the line. \var{Ram}, \var{Inches} and \var{ScreenW} take only a few distinct values, so their points form vertical columns. A linear fit is still a reasonable first approximation, but it is rough for these variables.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{scatter_ram.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{scatter_inches.pdf}\\[0.6em]
+\includegraphics[width=0.49\linewidth]{scatter_weight.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{scatter_screenw.pdf}
+\caption{Log price against the four main regressors, with a linear fit}
+\label{fig:scatter}
+\end{figure}
+
+\subsection{Price by laptop type and brand}
+
+\Cref{fig:box} compares log price across categories. Each box shows the middle 50\% of prices in that group, the line inside is the median, and the dots are outliers. Workstation has the highest median log price, while Netbook and Notebook have the lowest. Premium brands such as Apple and MSI sit higher than Acer or Lenovo. The boxes differ clearly across categories, so both \var{TypeName} and \var{Company\_grp} are worth including as dummy variables.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{box_type.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{box_brand.pdf}
+\caption{Log price by laptop type and by brand group}
+\label{fig:box}
+\end{figure}
+
+\subsection{Correlation matrix}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{corrplot.pdf}
+\caption{Correlation matrix of log price and the numeric regressors}
+\label{fig:corr}
+\end{figure}
+
+\var{Ram} has the strongest correlation with \var{ln\_price} ($r = 0.68$, \cref{fig:corr}). \var{ScreenW} (0.55) and \var{ScreenH} (0.54) are moderately correlated with price. \var{Weight} (0.15) and \var{Inches} (0.04) are weakly correlated with price. The regressors are strongly correlated with each other in two places. \var{ScreenW} and \var{ScreenH} have $r = 0.99$, so they carry almost the same information. \var{Inches} and \var{Weight} have $r = 0.83$, which makes sense because bigger laptops are heavier. These two pairs are a warning of multicollinearity.
+
+\subsection{Initial VIF}
+
+To check multicollinearity formally, we fit a simple regression of \var{ln\_price} on the five numeric screen and size variables and compute the variance inflation factor (VIF). As a rule of thumb, a VIF below 5 is fine, 5 to 10 is a warning, and above 10 is a serious problem.
+
+\begin{table}[H]
+\centering\small
+\caption{Initial VIF, regression of \var{ln\_price} on the numeric regressors}
+\label{tab:vif0}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\hdr  & \var{Ram} & \var{Inches} & \var{Weight} & \var{ScreenW} & \var{ScreenH} \\
+\midrule
+VIF & 1.55 & 3.28 & 3.66 & 89.24 & 89.42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\var{Ram}, \var{Inches} and \var{Weight} are below the threshold of 5, so they are acceptable. \var{ScreenW} and \var{ScreenH} are far above 10, which matches their 0.99 correlation. Including both would make their coefficients unstable and their standard errors very large. In the final models we therefore keep only \var{ScreenW}.
+
+% =====================================================================
+\section{Methodology}
+\label{sec:method}
+
+We estimate three models with OLS. Each model extends the previous one, so we can see how the coefficients of the main regressors change when we add more control variables. We omit \var{ScreenH} because of its multicollinearity with \var{ScreenW} ($r = 0.99$, VIF $= 89$). We rescale the horizontal screen resolution by dividing it by 100, so it is measured in hundreds of pixels. Then the coefficient directly reflects the percentage price effect of 100 more pixels, and the model fit and $t$-statistics do not change. To avoid the dummy variable trap, each qualitative control enters as a set of binary indicators, with the most common category omitted as the reference. The index $i$ refers to a laptop, and $u_i$ is the error term.
+
+\paragraph{Model 1 (baseline specification).}
+\begin{equation}
+\ln(\text{Price}_i) = \beta_0 + \beta_1 \text{Ram}_i + \beta_2 \text{Inches}_i + \beta_3 \text{Weight}_i + \beta_4 \text{ScreenW}_i + u_i
+\label{eq:m1}
+\end{equation}
+The baseline model includes the four regressors from the research question. We use the log of price because \var{Price\_euros} is right-skewed and because people often compare prices in relative, not absolute, terms. The regressors enter in levels, so each coefficient is a constant percentage effect of one more unit on price.
+
+\paragraph{Model 2 (hardware controls).}
+\begin{equation}
+\begin{aligned}
+\ln(\text{Price}_i) &= \beta_0 + \beta_1 \text{Ram}_i + \beta_2 \text{Inches}_i + \beta_3 \text{Weight}_i + \beta_4 \text{ScreenW}_i \\
+&\quad + \beta_5 \text{CPU\_freq}_i + \beta_6 \text{PrimaryStorage}_i + \beta_7 \text{IPSpanel}_i + \beta_8 \text{Touchscreen}_i \\
+&\quad + \bm{\gamma}_1' \mathbf{CPU\_company}_i + \bm{\gamma}_2' \mathbf{GPU\_company}_i + \bm{\gamma}_3' \mathbf{PrimaryStorageType}_i + u_i
+\end{aligned}
+\label{eq:m2}
+\end{equation}
+The second model adds controls for the hardware specification to reduce omitted variable bias.
+
+\paragraph{Model 3 (full hedonic specification).}
+\begin{equation}
+\begin{aligned}
+\ln(\text{Price}_i) &= \beta_0 + \beta_1 \text{Ram}_i + \beta_2 \text{Inches}_i + \beta_3 \text{Weight}_i + \beta_4 \text{ScreenW}_i \\
+&\quad + \beta_5 \text{CPU\_freq}_i + \beta_6 \text{PrimaryStorage}_i + \beta_7 \text{IPSpanel}_i + \beta_8 \text{Touchscreen}_i \\
+&\quad + \bm{\gamma}_1' \mathbf{CPU\_company}_i + \bm{\gamma}_2' \mathbf{GPU\_company}_i + \bm{\gamma}_3' \mathbf{PrimaryStorageType}_i \\
+&\quad + \bm{\delta}' \mathbf{TypeName}_i + \bm{\theta}' \mathbf{Company\_grp}_i + u_i
+\end{aligned}
+\label{eq:m3}
+\end{equation}
+The full model adds the laptop type (\var{TypeName}) and the brand group (\var{Company\_grp}, with the small brands combined into ``Other''). Bold symbols are vectors of dummy coefficients and dummy variables.
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\Cref{tab:ols} shows the estimates of the three models. The standard errors in this table are the usual OLS ones. \Cref{sec:diag} shows that the error variance is not constant, so all conclusions in \cref{sec:concl} use robust (HC3) standard errors. The full model with $t$-statistics, $p$-values and HC3 standard errors is in \cref{tab:hc3full} in the Appendix.
+
+\begin{table}[p]
+\centering\footnotesize
+\renewcommand{\arraystretch}{0.84}\setlength{\extrarowheight}{0pt}\setlength{\aboverulesep}{2pt}\setlength{\belowrulesep}{2pt}
+\begin{threeparttable}
+\caption{OLS estimation results: determinants of log laptop price}
+\label{tab:ols}
+\setlength{\tabcolsep}{12pt}
+\begin{tabular}{@{}l r r r@{\hspace{1.2em}}}
+\toprule
+\hdr  & \multicolumn{1}{c}{(1) Base} & \multicolumn{1}{c}{(2) Hardware} & \multicolumn{1}{c}{(3) Full model} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Main regressors}}\\
+RAM (GB) & $0.0695$\sym{***} & $0.0458$\sym{***} & $0.0386$\sym{***} \\
+ & (0.0028) & (0.0026) & (0.0024) \\
+Screen diagonal (inches) & $-0.0367$\sym{*} & $-0.0534$\sym{***} & $-0.0411$\sym{**} \\
+ & (0.0147) & (0.0132) & (0.0130) \\
+Weight (kg) & $0.0068$ & $-0.0016$ & $0.0720$\sym{*} \\
+ & (0.0333) & (0.0281) & (0.0286) \\
+Screen width (100 px) & $0.0375$\sym{***} & $0.0231$\sym{***} & $0.0194$\sym{***} \\
+ & (0.0027) & (0.0023) & (0.0021) \\
+\multicolumn{4}{@{}l}{\textit{Hardware controls}}\\
+CPU frequency (GHz) &  & $0.3402$\sym{***} & $0.2775$\sym{***} \\
+ &  & (0.0225) & (0.0204) \\
+Primary storage (1,000 GB) &  & $0.0279$ & $0.0492$ \\
+ &  & (0.0452) & (0.0404) \\
+IPS panel &  & $0.0669$\sym{**} & $0.0422$\sym{*} \\
+ &  & (0.0222) & (0.0213) \\
+Touchscreen &  & $0.0442$ & $-0.0388$ \\
+ &  & (0.0305) & (0.0406) \\
+CPU: AMD &  & $-0.4630$\sym{***} & $-0.3930$\sym{***} \\
+ &  & (0.0539) & (0.0495) \\
+CPU: Samsung &  & $-0.0075$ & $0.0455$ \\
+ &  & (0.3334) & (0.2949) \\
+GPU: Nvidia &  & $0.0654$\sym{*} & $0.0490$ \\
+ &  & (0.0289) & (0.0276) \\
+GPU: AMD &  & $-0.0034$ & $-0.0188$ \\
+ &  & (0.0358) & (0.0330) \\
+Storage: HDD &  & $-0.3049$\sym{***} & $-0.2799$\sym{***} \\
+ &  & (0.0407) & (0.0361) \\
+Storage: Flash &  & $-0.5002$\sym{***} & $-0.4746$\sym{***} \\
+ &  & (0.0479) & (0.0444) \\
+Storage: Hybrid &  & $-0.1728$ & $-0.1128$ \\
+ &  & (0.1227) & (0.1079) \\
+\multicolumn{4}{@{}l}{\textit{Laptop type (reference: Notebook)}}\\
+Gaming &  &  & $0.1370$\sym{***} \\
+ &  &  & (0.0390) \\
+Ultrabook &  &  & $0.3604$\sym{***} \\
+ &  &  & (0.0316) \\
+2 in 1 Convertible &  &  & $0.2949$\sym{***} \\
+ &  &  & (0.0495) \\
+Workstation &  &  & $0.5739$\sym{***} \\
+ &  &  & (0.0587) \\
+Netbook &  &  & $-0.0701$ \\
+ &  &  & (0.0695) \\
+\multicolumn{4}{@{}l}{\textit{Brand (reference: Dell)}}\\
+Lenovo &  &  & $-0.0674$\sym{*} \\
+ &  &  & (0.0266) \\
+HP &  &  & $0.0768$\sym{**} \\
+ &  &  & (0.0263) \\
+Asus &  &  & $-0.0679$\sym{*} \\
+ &  &  & (0.0318) \\
+Acer &  &  & $-0.1943$\sym{***} \\
+ &  &  & (0.0364) \\
+MSI &  &  & $0.0784$ \\
+ &  &  & (0.0516) \\
+Other &  &  & $-0.1026$\sym{*} \\
+ &  &  & (0.0470) \\
+Toshiba &  &  & $0.1499$\sym{**} \\
+ &  &  & (0.0479) \\
+Apple &  &  & $0.2438$\sym{***} \\
+ &  &  & (0.0730) \\
+Constant & $6.0896$\sym{***} & $6.1268$\sym{***} & $5.9709$\sym{***} \\
+ & (0.1798) & (0.1735) & (0.1718) \\
+\midrule
+Observations & 1,275 & 1,275 & 1,275 \\
+$R^2$ & 0.5504 & 0.7206 & 0.7883 \\
+Adjusted $R^2$ & 0.5490 & 0.7172 & 0.7836 \\
+$F$-statistic & 388.66 & 216.44 & 165.72 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Dependent variable: $\ln(\text{Price})$. Usual OLS standard errors in parentheses. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. Reference categories: Intel CPU, Intel GPU, SSD storage, no IPS panel, no touchscreen. The ARM GPU dummy is dropped because it marks the same single laptop as the Samsung CPU dummy. The storage coefficient is shown per 1,000 GB for readability.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Model fit and joint tests}
+
+The adjusted $R^2$ increases from 0.549 in Model 1 to 0.717 in Model 2 and 0.784 in Model 3 ($N = 1{,}275$). The nested $F$-tests in \cref{tab:nested} confirm that adding hardware controls ($F = 91.07$, $p < 0.001$) and then segment and brand controls ($F = 30.67$, $p < 0.001$) significantly improves the explanatory power. \Cref{tab:anova2} tests each block of regressors as if it were added last. Each of the four main regressors is significant at the 5\% level, and so are the laptop type and brand blocks.
+
+\begin{table}[H]
+\centering\small
+\caption{Nested $F$-tests for the sequential model extensions}
+\label{tab:nested}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\hdr Model & Res. df & RSS & df & Sum of sq. & $F$ & $p$-value \\
+\midrule
+(1) Base & 1270 & 219.99 & & & & \\
+(2) Hardware controls & 1259 & 136.72 & 11 & 83.27 & 91.07 & \lt 0.001 \\
+(3) Full model & 1246 & 103.58 & 13 & 33.15 & 30.67 & \lt 0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Joint significance of regressor blocks in the full model (Type II $F$-tests)}
+\label{tab:anova2}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\hdr Block & Sum of sq. & df & $F$ & $p$-value \\
+\midrule
+RAM & 21.494 & 1 & 258.57 & \lt 0.001 \\
+Screen diagonal & 0.835 & 1 & 10.05 & 0.002 \\
+Weight & 0.525 & 1 & 6.32 & 0.012 \\
+Screen width & 6.797 & 1 & 81.77 & \lt 0.001 \\
+CPU frequency & 15.444 & 1 & 185.79 & \lt 0.001 \\
+Primary storage & 0.123 & 1 & 1.48 & 0.224 \\
+IPS panel & 0.328 & 1 & 3.95 & 0.047 \\
+Touchscreen & 0.076 & 1 & 0.91 & 0.339 \\
+CPU brand & 5.233 & 1 & 62.95 & \lt 0.001 \\
+GPU brand & 0.364 & 2 & 2.19 & 0.112 \\
+Storage type & 13.896 & 3 & 55.72 & \lt 0.001 \\
+Laptop type & 18.862 & 5 & 45.38 & \lt 0.001 \\
+Brand & 9.362 & 8 & 14.08 & \lt 0.001 \\
+Residuals & 103.575 & 1246 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main regressors}
+
+All effects below are from the full model and hold \textit{ceteris paribus}. Percentage effects use the exact formula $100 \cdot (e^{\beta} - 1)$.
+
+\begin{itemize}
+\item \textbf{RAM.} Each additional 1 GB of RAM increases the predicted price by about 3.9\% ($p < 0.001$). The coefficient drops from 0.070 in Model 1 to 0.039 in Model 3. This shows that the baseline model has omitted variable bias.
+\item \textbf{Weight.} Weight is not significant in Models 1 and 2, but it becomes positive and significant in Model 3 ($\hat\beta = 0.072$, $p < 0.05$). Within a given segment and brand and at the same screen size, one more kilogram is associated with a 7.5\% higher price.
+\item \textbf{Screen diagonal.} The effect is negative and significant ($\hat\beta = -0.041$, $p < 0.01$). When resolution, weight and segment are held fixed, one more inch goes with a 4.0\% lower price (lower pixel density and portability).
+\item \textbf{Screen width.} The effect is highly significant ($\hat\beta = 0.019$, $p < 0.001$). Each additional 100 horizontal pixels raise the predicted price by about 2.0\%. An upgrade from HD (1366 px) to Full HD (1920 px), which is $+5.54$ hundred pixels, adds 11.3\%.
+\end{itemize}
+
+\subsection{Controls}
+
+A higher CPU clock speed increases price by 2.8\% per $+0.1$ GHz ($p < 0.001$). Compared with the most common SSD storage, HDD and Flash storage configurations sell at discounts of 24.4\% and 37.8\% ($p < 0.001$). AMD processors carry a 32.5\% discount relative to Intel ($p < 0.001$), and an IPS panel adds 4.3\% ($p < 0.05$). Relative to a standard Notebook, the price premiums are 77.5\% for Workstation, 43.4\% for Ultrabook, 34.3\% for 2 in 1 Convertible and 14.7\% for Gaming ($p < 0.001$). Relative to Dell, Apple ($+27.6\%$), Toshiba ($+16.2\%$) and HP ($+8.0\%$) have significant premiums, while Acer ($-17.7\%$), Asus ($-6.6\%$) and Lenovo ($-6.5\%$) sell at discounts.
+
+% =====================================================================
+\section{Diagnostics}
+\label{sec:diag}
+
+This section checks the OLS assumptions for the full model and tests how stable the results are. We use the hypotheses H1--H4 from \cref{sec:hyp}.
+
+In the full model there is one laptop (row 1192, a Samsung Chromebook Plus) which is the only one with a Samsung CPU and the only one with an ARM GPU. Its own dummy variables fit it perfectly, so its leverage is 1. With leverage 1 the HC3 robust standard errors cannot be computed. Because of this, we refit the full model without this laptop ($N = 1{,}274$). All other coefficients and usual standard errors stay the same (the largest difference is $9.9 \times 10^{-14}$). All diagnostics below use this refitted model.
+
+\subsection{Functional form (RESET)}
+
+\Cref{fig:resid} plots the residuals against the fitted values. The red smoothed line is curved, which means that the model misses some nonlinearity. The RESET test checks this with a formal $F$-test. It gives $F = 65.7$ with $p < 0.001$, so we reject the null hypothesis of a correct functional form.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{resid_fitted.pdf}
+\caption{Residuals against fitted values, full model (red line: LOESS smoother)}
+\label{fig:resid}
+\end{figure}
+
+RESET only says that something is wrong, not what. So we try two simple changes: squares of the numeric variables, and logs of RAM and storage (the price effect of one more GB may be smaller for large values).
+
+\begin{table}[H]
+\centering\small
+\caption{RESET test and fit for three functional forms}
+\label{tab:reset}
+\begin{tabular}{@{}lrlrr@{}}
+\toprule
+\hdr Model & RESET $F$ & $p$-value & Adj. $R^2$ & AIC \\
+\midrule
+Full model & 65.69 & \lt 0.001 & 0.7837 & 476.20 \\
+With squares & 47.68 & \lt 0.001 & 0.8063 & 340.32 \\
+Logs of RAM and storage & 9.73 & \lt 0.001 & 0.8066 & 333.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The model with logs of RAM and storage has the lowest AIC (333.2 against 476.2 for the full model). In the log version the RESET statistic falls from 65.7 to 9.7 and the adjusted $R^2$ rises from 0.784 to 0.807. RESET still rejects this model ($p < 0.001$). We keep the full model as the main model so that the report stays consistent. The log version is a robustness check, and we return to it in \cref{sec:limits}.
+
+\subsection{Heteroskedasticity and robust standard errors}
+
+Heteroskedasticity means that the spread of the errors changes with the fitted price. It does not bias the coefficients, but the usual standard errors and tests become wrong. We use two tests: Breusch-Pagan (all regressors) and White (special form with fitted values).
+
+\begin{table}[H]
+\centering\small
+\caption{Tests for constant error variance}
+\label{tab:het}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\hdr Test & Statistic & df & $p$-value \\
+\midrule
+Breusch-Pagan & 112.05 & 27 & \lt 0.001 \\
+White (special form) & 7.87 & 2 & 0.020 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both tests reject constant error variance, so we use robust standard errors. We use HC3, as suggested in the lecture. The coefficients do not change, only the standard errors and tests change.
+
+\begin{table}[H]
+\centering\small
+\caption{Usual and robust (HC3) standard errors, full model}
+\label{tab:se}
+\begin{tabular}{@{}lrrrll@{}}
+\toprule
+\hdr Variable & Estimate & SE usual & SE HC3 & $p$ usual & $p$ HC3 \\
+\midrule
+RAM (GB) & 0.0386 & 0.0024 & 0.0043 & \lt 0.001 & \lt 0.001 \\
+Screen diagonal (inch) & $-0.0411$ & 0.0130 & 0.0143 & 0.002 & 0.004 \\
+Weight (kg) & 0.0720 & 0.0286 & 0.0336 & 0.012 & 0.032 \\
+Screen width (100 px) & 0.0194 & 0.0021 & 0.0026 & \lt 0.001 & \lt 0.001 \\
+CPU frequency (GHz) & 0.2775 & 0.0204 & 0.0227 & \lt 0.001 & \lt 0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under HC3, the significance at the 5\% level changes for 2 out of 28 coefficients (\cref{tab:sigchange}): the IPS panel dummy and the brand group ``Other''.
+
+\begin{table}[H]
+\centering\small
+\caption{Coefficients whose significance at 5\% changes under HC3}
+\label{tab:sigchange}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\hdr Coefficient & $p$ usual & $p$ HC3 \\
+\midrule
+IPS panel & 0.047 & 0.068 \\
+Brand: Other & 0.029 & 0.101 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:hyptest} links the four main regressors to the hypotheses. For all four, the test result is the same with usual and with HC3 standard errors, so the robust standard errors do not change our conclusions about H1--H4. The weight coefficient has the sign opposite to H3. The interaction model in \cref{sec:inter} explains why.
+
+\begin{table}[H]
+\centering\small
+\caption{Hypotheses H1--H4 with usual and HC3 tests}
+\label{tab:hyptest}
+\begin{tabular}{@{}llcrccl@{}}
+\toprule
+\hdr  & Variable & Expected & Estimate & Sig. usual & Sig. HC3 & Result \\
+\midrule
+H1 & RAM (GB) & $+$ & 0.0386 & yes & yes & supported \\
+H2 & Screen diagonal (inch) & unclear & $-0.0411$ & yes & yes & negative \\
+H3 & Weight (kg) & $-$ & 0.0720 & yes & yes & opposite sign \\
+H4 & Screen width (100 px) & $+$ & 0.0194 & yes & yes & supported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Joint tests of dummy blocks stay valid under heteroskedasticity if we use the robust covariance matrix. Laptop type is jointly significant ($F = 39.41$, $p < 0.001$), and so is brand ($F = 15.19$, $p < 0.001$).
+
+\begin{table}[H]
+\centering\small
+\caption{Joint tests with the HC3 covariance matrix}
+\label{tab:jointhc3}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\hdr Block & df & $F$ & $p$-value \\
+\midrule
+Laptop type (\var{TypeName}) & 5 & 39.41 & \lt 0.001 \\
+Brand (\var{Company\_grp}) & 8 & 15.19 & \lt 0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Normality of residuals}
+
+Normal errors are needed for exact $t$- and $F$-tests. In a large sample the tests work well even if the errors are only close to normal. In \cref{fig:normal} the histogram is close to the normal curve and the points in the Q-Q plot follow the line. The Shapiro-Wilk test gives $W = 0.9976$ and $p = 0.059$, so it does not reject normality at the 5\% level. Skewness is 0.04 and kurtosis is 3.26 (a normal distribution has 0 and 3). With $N = 1{,}274$ the $t$-tests are reliable even for small departures from normality.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{resid_hist.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{resid_qq.pdf}
+\caption{Residuals of the full model}
+\label{fig:normal}
+\end{figure}
+
+\subsection{Multicollinearity (VIF)}
+
+The model has dummy blocks, so \var{car::vif} gives the generalised VIF (GVIF). We use the adjusted value $\left(\text{GVIF}^{1/(2\,\text{df})}\right)^2$, which can be read like a usual VIF. The rule of thumb from the lecture is that a value above 5 is a warning and above 10 is a problem.
+
+\begin{table}[H]
+\centering\small
+\caption{Variance inflation factors, full model}
+\label{tab:vif}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\hdr Variable & GVIF & df & Adjusted VIF \\
+\midrule
+RAM & 2.29 & 1 & 2.29 \\
+Screen diagonal & 5.25 & 1 & \textbf{5.25} \\
+Weight & 5.62 & 1 & \textbf{5.62} \\
+Screen width & 1.71 & 1 & 1.71 \\
+CPU frequency & 1.61 & 1 & 1.61 \\
+Primary storage & 3.35 & 1 & 3.35 \\
+IPS panel & 1.40 & 1 & 1.40 \\
+Touchscreen & 3.16 & 1 & 3.16 \\
+CPU brand & 1.69 & 1 & 1.69 \\
+GPU brand & 4.23 & 2 & 2.06 \\
+Storage type & 6.40 & 3 & 1.86 \\
+Laptop type & 19.97 & 5 & 1.82 \\
+Brand & 3.81 & 8 & 1.18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The adjusted VIF is above 5 for screen diagonal and weight (largest value 5.62, below 10). In \cref{sec:eda} the VIF of these two variables was below 5, because that model had fewer controls. The serious problem was already solved in \cref{sec:method}: \var{ScreenH} was dropped because its VIF with \var{ScreenW} was about 89. Screen diagonal and weight are still close to each other, because large laptops are heavy. Multicollinearity makes the standard errors larger but does not bias the coefficients. Both variables are main regressors, so we keep them. We do not drop a variable only because its VIF is high.
+
+\subsection{Influential observations}
+
+A few unusual laptops can drive a regression. Leverage shows laptops with unusual regressors. Cook's distance shows laptops that change the whole fit. We use the rules of thumb from the lecture: leverage above $2(k+1)/N$ and Cook's distance above $4/N$. We then check if the results change without these laptops. We do not delete anything from the cleaned data.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{cooks.pdf}
+\caption{Cook's distance for each laptop (dashed line: $4/N$)}
+\label{fig:cooks}
+\end{figure}
+
+91 laptops have high leverage and 65 laptops have a high Cook's distance (\cref{fig:cooks}). The data section flags 1 laptop as a price outlier. Without the high Cook's distance laptops ($N = 1{,}209$) the four main coefficients keep the same sign and the same significance (\cref{tab:influence}). The RAM coefficient is 0.0452 instead of 0.0386. Without the price outlier the results are almost the same.
+
+\begin{table}[H]
+\centering\small
+\caption{Main coefficients: all laptops, without high Cook's distance, without the price outlier}
+\label{tab:influence}
+\begin{tabular}{@{}lrrrlll@{}}
+\toprule
+\hdr  & \multicolumn{3}{c}{Coefficient} & \multicolumn{3}{c}{$p$-value} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\hdr Variable & All & No high Cook & No outlier & All & No high Cook & No outlier \\
+\midrule
+RAM (GB) & 0.0386 & 0.0452 & 0.0385 & \lt 0.001 & \lt 0.001 & \lt 0.001 \\
+Screen diagonal (inch) & $-0.0411$ & $-0.0534$ & $-0.0413$ & 0.002 & \lt 0.001 & 0.001 \\
+Weight (kg) & 0.0720 & 0.0736 & 0.0715 & 0.012 & 0.005 & 0.013 \\
+Screen width (100 px) & 0.0194 & 0.0206 & 0.0192 & \lt 0.001 & \lt 0.001 & \lt 0.001 \\
+\midrule
+$N$ & 1,274 & 1,209 & 1,273 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Standardized coefficients}
+
+Coefficients have different units (GB, kg, inches), so they cannot show which characteristic matters most. We convert the log price and the numeric regressors to z-scores (mean 0, standard deviation 1). Dummies stay 0/1. \Cref{fig:std} shows the result. The largest effect is for RAM: one standard deviation more goes with 0.32 standard deviations of log price. The next is CPU frequency (0.23). The smallest effect is for storage size (0.03), and its interval includes zero.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{std_coefs.pdf}
+\caption{Standardized coefficients of the numeric regressors with 95\% HC3 intervals}
+\label{fig:std}
+\end{figure}
+
+\subsection{Interactions}
+\label{sec:inter}
+
+In the full model each characteristic has one effect for all laptops. Two questions need interactions. First, does the price of extra RAM depend on screen resolution? Second, does the effect of weight depend on the laptop type? The second question comes from the weight result: the full model shows a positive weight effect, but H3 expects a negative one. The Literature Review reports that the effect of weight differs across laptop segments \citep{shkolnyi2021}.
+
+We add $\text{RAM} \times \text{ScreenW}$ and $\text{Weight} \times \text{TypeName}$ to the full model and call it Model 4 (\var{m4\_inter}). We center RAM, screen width and weight at their means. Then each main coefficient is the effect for an average laptop, and the interaction terms are easier to read.
+
+\begin{table}[H]
+\centering\small
+\caption{Joint tests of the interaction terms (HC3)}
+\label{tab:inter}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\hdr Interaction & df & $F$ & $p$-value \\
+\midrule
+RAM $\times$ screen width & 1 & 6.11 & 0.014 \\
+Weight $\times$ laptop type & 5 & 6.59 & \lt 0.001 \\
+Both together & 6 & 6.88 & \lt 0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both interactions are significant (\cref{tab:inter}). The nested $F$-test of the full model against Model 4 gives $F = 10.4$ ($p < 0.001$). With an interaction, one coefficient is not ``the effect'', because the effect depends on the other variable. So we look at the marginal effects in \cref{tab:me_ram,tab:me_w}.
+
+\begin{table}[H]
+\centering\small
+\caption{Price effect of $+1$ GB RAM by screen width, with 95\% HC3 interval}
+\label{tab:me_ram}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\hdr Screen & Laptops & Effect (\%) & 95\% interval (\%) \\
+\midrule
+HD (1366) & 290 & 4.5 & [3.3, 5.8] \\
+Full HD (1920) & 838 & 4.0 & [3.0, 5.0] \\
+QHD (2560) & 29 & 3.4 & [2.5, 4.4] \\
+4K (3840) & 43 & 2.2 & [0.8, 3.6] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The RAM $\times$ screen width coefficient is $-0.0009$. The price effect of 1 GB RAM is 4.0\% for a Full HD laptop and 4.5\% for an HD laptop. So RAM adds less to the price when the screen has more pixels. \Cref{fig:me} shows this effect for every screen width. The band is the 95\% interval, and the ticks at the bottom show where the laptops are. Most laptops have 1366 or 1920 pixels, so the line is more precise there than for 4K screens.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{me_ram.pdf}
+\caption{Price effect of $+1$ GB RAM by screen width, with 95\% HC3 band}
+\label{fig:me}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Price effect of $+1$ kg weight by laptop type, with 95\% HC3 interval}
+\label{tab:me_w}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\hdr Type & Laptops & Effect (\%) & 95\% interval (\%) \\
+\midrule
+Notebook & 707 & 2.6 & [$-9.7$, 16.6] \\
+Gaming & 205 & 10.4 & [3.6, 17.7] \\
+Ultrabook & 194 & $-29.6$ & [$-42.9$, $-13.3$] \\
+2 in 1 Convertible & 116 & $-22.2$ & [$-34.8$, $-7.1$] \\
+Workstation & 29 & 24.2 & [$-0.5$, 54.9] \\
+Netbook & 23 & 69.5 & [$-34.0$, 335.0] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For weight, the effect is 2.6\% per kg for a standard notebook, and its interval includes zero. For an ultrabook it is $-29.6\%$ and for a 2 in 1 convertible it is $-22.2\%$. In these two types lighter laptops are more expensive, as H3 expects. The positive overall weight effect in the full model comes mainly from gaming laptops ($+10.4\%$ per kg). A heavy gaming laptop often has a stronger graphics card and cooling, but our data do not show this directly. The intervals for Workstation and Netbook are very wide, because these groups have only 29 and 23 laptops.
+
+\subsection{Model comparison}
+
+All models in \cref{tab:cmp} are fitted on the same 1,274 laptops, so AIC and BIC can be compared. For Models 1--3 the coefficients are the same as in \cref{sec:results}.
+
+\begin{table}[H]
+\centering\small
+\caption{Model comparison on the same laptops}
+\label{tab:cmp}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\hdr Model & Parameters & Adj. $R^2$ & AIC & BIC \\
+\midrule
+(1) Base & 5 & 0.549 & 1389.24 & 1420.14 \\
+(2) Hardware controls & 15 & 0.717 & 803.93 & 886.33 \\
+(3) Full model & 28 & 0.784 & 476.20 & 625.55 \\
+(4) Interactions & 34 & 0.793 & \textbf{425.68} & \textbf{605.93} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Nested $F$-tests from Model 1 to Model 4}
+\label{tab:cmpf}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\hdr Model & Res. df & RSS & df & Sum of sq. & $F$ & $p$-value \\
+\midrule
+(1) Base & 1269 & 219.88 & & & & \\
+(2) Hardware controls & 1259 & 136.72 & 10 & 83.16 & 104.56 & \lt 0.001 \\
+(3) Full model & 1246 & 103.58 & 13 & 33.15 & 32.06 & \lt 0.001 \\
+(4) Interactions & 1240 & 98.62 & 6 & 4.96 & 10.40 & \lt 0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+AIC and BIC are both lowest for Model 4. Each step from Model 1 to Model 4 improves the fit, and the $F$-tests confirm this. Backward stepwise selection drops primary storage and touchscreen. Stepwise selection ignores theory and can create omitted variable bias, so we use it only as a hint.
+
+\begin{keybox}[title=RECOMMENDATION]
+The full model (Model 3) is the main model, because the Results and the Conclusion are built on it. Model 4 is the better model for reading the effects of weight and RAM, because it fits better and its interactions are significant.
+\end{keybox}
+
+\subsection{Price scenario simulation}
+
+We use the full model to predict the price of four typical laptops (\cref{tab:scen}). For every scenario we draw 5,000 sets of coefficients from their estimated distribution (with the HC3 covariance matrix). This gives an interval for the average price of such a laptop. For one new laptop we add a random residual, which gives a wider interval. The expected price uses Duan's smearing factor (1.042) to go back from log price to euros. These are in-sample predictions from a cross-section, not a forecast for new years.
+
+\begin{table}[H]
+\centering\small
+\caption{Characteristics of the four simulated laptops}
+\label{tab:scen}
+\begin{tabularx}{\linewidth}{@{}lCCCC@{}}
+\toprule
+\hdr  & Budget office & Mid-range & Ultrabook & Gaming \\
+\midrule
+RAM (GB) & 4 & 8 & 16 & 16 \\
+Screen (inches) & 15.6 & 15.6 & 13.3 & 15.6 \\
+Weight (kg) & 2.2 & 2.0 & 1.3 & 2.6 \\
+Screen width (px) & 1366 & 1920 & 1920 & 1920 \\
+CPU frequency (GHz) & 2.0 & 2.5 & 2.7 & 2.8 \\
+Storage & 500 GB HDD & 256 GB SSD & 512 GB SSD & 512 GB SSD \\
+IPS panel & No & Yes & Yes & Yes \\
+GPU & Intel & Nvidia & Intel & Nvidia \\
+Type & Notebook & Notebook & Ultrabook & Gaming \\
+Brand & Dell & Lenovo & Dell & Asus \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Predicted prices in euros with 95\% intervals}
+\label{tab:sim}
+\begin{tabular}{@{}lrcc@{}}
+\toprule
+\hdr Scenario & Expected price & Average laptop & One new laptop \\
+\midrule
+Budget office & 517 & [489, 546] & [289, 882] \\
+Mid-range & 1,018 & [954, 1,085] & [565, 1,738] \\
+Ultrabook & 2,265 & [2,067, 2,480] & [1,259, 3,905] \\
+Gaming & 1,826 & [1,689, 1,979] & [1,013, 3,113] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The model predicts 517 euros for the budget laptop and 1,826 euros for the gaming laptop. The interval for the average laptop is narrow (for the mid-range laptop, 954 to 1,085 euros). The interval for one new laptop is much wider (565 to 1,738 euros), because two laptops with the same characteristics can have different prices.
+
+What happens to the price of the mid-range laptop if we double its RAM from 8 GB to 16 GB? \Cref{tab:whatif} shows that the price goes up by about 368 euros, or 36.2\% (95\% interval 27.1\% to 45.4\%). The full model has no interactions, so the percentage effect of RAM is the same for every laptop. The euro effect is larger for a more expensive laptop. The interaction model shows that the real effect is a bit smaller for high-resolution screens.
+
+\begin{table}[H]
+\centering\small
+\caption{What-if: mid-range laptop with 8 GB and with 16 GB RAM}
+\label{tab:whatif}
+\begin{tabular}{@{}lrc@{}}
+\toprule
+\hdr Measure & Estimate & 95\% interval \\
+\midrule
+Price with 8 GB (euros) & 1,017.9 & [954.3, 1,084.8] \\
+Price with 16 GB (euros) & 1,386.2 & [1,258.3, 1,517.9] \\
+Difference (euros) & 368.3 & [273.6, 465.3] \\
+Difference (\%) & 36.2 & [27.1, 45.4] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{actual_pred.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{scenarios.pdf}
+\caption{Model predictions. In (b), blue shows the average laptop and grey shows one new laptop (95\% intervals).}
+\label{fig:pred}
+\end{figure}
+
+In \cref{fig:pred}(a) the points follow the red 45-degree line, so the model predicts prices well on average. The correlation between actual and predicted price is 0.82. The spread grows for expensive laptops, which agrees with the heteroskedasticity found above. The largest over-prediction is a laptop with 64 GB of RAM: the model predicts 11,631 euros and the real price is 3,975 euros. This fits the RESET result: a straight-line effect of RAM is too high for very large memory.
+
+\subsection{Summary of the diagnostics}
+
+\begin{table}[H]
+\centering\small
+\caption{Summary of diagnostic checks}
+\label{tab:diagsum}
+\begin{tabularx}{\linewidth}{@{}lp{4.2cm}L@{}}
+\toprule
+\hdr Check & Result & What we did \\
+\midrule
+Functional form (RESET) & $F = 65.7$, $p < 0.001$ & Tested squares and logs; kept the full model as the main model \\
+Constant variance & BP $p < 0.001$; White $p = 0.020$ & Used HC3 standard errors; main conclusions checked \\
+Normal residuals & $W = 0.998$, $p = 0.059$ & No action needed \\
+Multicollinearity (VIF) & max adjusted VIF $= 5.6$ & Kept screen diagonal and weight (main regressors) \\
+Influential laptops & 65 laptops above $4/N$ & Re-estimated without them; results compared \\
+Interactions & joint $F = 10.4$, $p < 0.001$ & Added Model 4 as an extension of the full model \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The assumptions of the linear model and our findings:
+\begin{enumerate}
+\item \textbf{Linear in parameters, correct functional form.} Checked with RESET. The test rejects, so some curvature is missing. The log version of RAM and storage improves the fit.
+\item \textbf{No perfect collinearity.} Checked with VIF. In the full model the Samsung CPU dummy and the ARM GPU dummy mark the same laptop, so R drops the ARM coefficient. We removed this laptop for the diagnostics, as explained at the start of this section. Screen diagonal and weight are correlated, but not perfectly.
+\item \textbf{Constant error variance.} Checked with Breusch-Pagan and White. Rejected, so we report HC3 standard errors.
+\item \textbf{Normal errors.} Checked with the Q-Q plot and the Shapiro-Wilk test. No clear evidence against normality ($p = 0.059$).
+\item \textbf{Exogeneity of the regressors and random sampling.} We cannot test these with our data.
+\end{enumerate}
+
+% =====================================================================
+\section{Limitations}
+\label{sec:limits}
+
+\paragraph{Functional form.} RESET rejects the linear specification of the full model ($p < 0.001$). Logs of RAM and storage fit better (adjusted $R^2$ 0.807 against 0.784), but even that model does not pass RESET. The percentage effects of RAM and storage in the main model are therefore an average over small and large memory sizes.
+
+\paragraph{Heteroskedasticity.} The error variance is not constant. HC3 standard errors fix the tests but do not make the estimates more precise. For 2 coefficients the significance at 5\% changes under HC3, so results close to the 5\% line should be read with care.
+
+\paragraph{Multicollinearity.} Screen diagonal and weight are related, and so are \var{ScreenW} and \var{ScreenH}. We dropped \var{ScreenH}. The adjusted VIF values for screen diagonal and weight are 5.2 and 5.6. This makes their standard errors larger, so their effects are less precise.
+
+\paragraph{Small groups and influential laptops.} Some categories are very small. One laptop is the only one with its CPU and GPU brand, and it had to be excluded from all diagnostics. 65 laptops have a high Cook's distance. The main results stay the same without them, but the coefficients for small groups such as Workstation and Netbook rest on few laptops.
+
+\paragraph{Interactions.} We tested two interactions: RAM $\times$ screen width and weight $\times$ laptop type. We did not test other combinations, because with many brands and types the groups become too small. The weight result depends on the laptop type, so one average weight effect should not be used for all laptops.
+
+\paragraph{Data and causality.} The data are one cross-section from about 2017--2018 with listed prices, not sales. We do not observe the CPU model, GPU model, battery life or benchmark scores. Because of this, part of the effect of RAM may reflect overall performance. The results show associations between characteristics and prices, not causal effects. The predictions in the simulation are in-sample and should not be used for other years or markets.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:concl}
+
+This project asked how RAM, screen diagonal, screen resolution and weight affect the price of a laptop when other hardware, the type of laptop and the brand are held constant. Using 1,275 laptop models and a log-level hedonic regression, we find that all four characteristics have statistically significant implicit prices in the full model, but only two of them behave as we expected. RAM and resolution raise the price, as predicted. Screen size has a negative implicit price, and weight has a \textit{positive} one, which is the opposite of our hypothesis. All conclusions below use HC3 heteroskedasticity-robust standard errors, because the Breusch-Pagan and White tests reject constant error variance (\cref{sec:diag}).
+
+\begin{keybox}[title=KEY FINDINGS (FULL MODEL{,} HC3 STANDARD ERRORS)]
+\renewcommand{\arraystretch}{1.3}\setlength{\extrarowheight}{0pt}
+\begin{tabularx}{\linewidth}{@{}l l r L@{}}
+\textbf{H1} & RAM & $+3.9\%$ per GB & \textcolor{accent}{\textbf{Supported}} \\
+\textbf{H2} & Screen diagonal & $-4.0\%$ per inch & \textcolor{darkaccent}{\textbf{Negative}} (no clear prior) \\
+\textbf{H3} & Weight & $+7.5\%$ per kg & \textcolor{warmaccent}{\textbf{Rejected}}: negative only for ultrabooks and convertibles \\
+\textbf{H4} & Screen width & $+2.0\%$ per 100 px & \textcolor{accent}{\textbf{Supported}} \\
+\end{tabularx}
+\end{keybox}
+
+\paragraph{RAM (H1 supported).} Each additional gigabyte of RAM raises the predicted price by about 3.9\% ($p < 0.001$). For a typical upgrade from 8 GB to 16 GB this means a price premium of about 36.2\%. The coefficient falls from 0.070 in the baseline model to 0.039 in the full model. So almost half of the raw RAM effect is explained by the fact that laptops with more memory also have faster processors, SSDs, discrete graphics and premium segments. This is a clear example of omitted variable bias in the baseline model, and it shows why the controls matter.
+
+\paragraph{Screen resolution (H4 supported).} Every additional 100 horizontal pixels raise the price by about 2.0\% ($p < 0.001$). Moving from an HD screen (1366 px) to a Full HD screen (1920 px) is therefore associated with a price about 11.3\% higher, all else equal. In other words, buyers pay for the quality of the screen, not for its size.
+
+\paragraph{Screen diagonal (unclear prior, negative effect found).} Holding resolution, weight, segment and brand constant, one more inch of screen is associated with a price about 4.0\% \textit{lower} ($p = 0.004$). This agrees with \citet{senturk2010}. Because resolution is already in the model, a larger diagonal at the same resolution means a lower pixel density, and large 15.6'' screens are typical of mass-market models. The result does not mean that big laptops are cheap in general. It means that, once we account for what is inside the laptop, the extra inches themselves do not carry a premium.
+
+\paragraph{Weight (H3 rejected).} Weight has no significant effect in the baseline and hardware models, but in the full model one extra kilogram is associated with a price about 7.5\% \textit{higher} ($p = 0.032$). We expected the opposite. The change in the coefficient across models explains this. Weight is strongly linked to the type of laptop: ultrabooks are light and expensive, while gaming laptops and workstations are heavy and expensive. Without segment controls these effects cancel out. Once we compare laptops \textit{within} the same segment and brand, a heavier laptop more often has things that add both weight and cost, such as a larger battery, a stronger cooling system or a metal body. The interaction model in \cref{sec:inter} supports this. Within ultrabooks one extra kilogram lowers the price by about 30\%, and within 2 in 1 convertibles by about 22\%, as H3 expects. For gaming laptops the effect is positive (about $+10\%$ per kg), and for standard notebooks it is not significant. So the portability premium exists, but only in the light segments. The weight effect in the full model is also the least precise of the four (significant only at the 5\% level), so it should be read with caution. This finding is close to \citet{shkolnyi2021}, who found that the sign of the weight effect differs between laptop segments.
+
+The results are stable in three ways. First, the adjusted $R^2$ grows from 0.55 in the baseline model to 0.72 and 0.78 as hardware and then segment and brand controls are added, while the signs of RAM, resolution and screen size do not change. Second, re-estimating the full model without the price outlier flagged in \cref{sec:data} barely changes the four main coefficients (for example, RAM 0.0385 instead of 0.0386, weight 0.0715 instead of 0.0720). Third, without the 65 laptops with a high Cook's distance, the four main coefficients keep their sign and significance (\cref{tab:influence}).
+
+\subsection{Practical implications}
+
+For \textbf{buyers}, the results give a rough benchmark for judging whether a premium is fair. Paying about a third more for a laptop that differs only by doubling RAM from 8 to 16 GB (about 370 euros for a mid-range laptop of about 1,000 euros) is in line with the market. But if the laptop allows a memory upgrade, buying more RAM separately may be cheaper. A Full HD screen adds about a tenth to the price and is one of the main quality differences between budget and mid-range models. A bigger screen by itself is not a sign of a better laptop, and a light laptop is more expensive mainly because it belongs to a premium segment. Brand also matters on its own: relative to Dell, Apple laptops are about 27.6\% more expensive and Acer laptops about 17.7\% cheaper for the same characteristics.
+
+For \textbf{sellers and retailers}, the estimated implicit prices can be used to price a new configuration or to check whether an existing model is over- or under-priced compared with laptops with similar characteristics. For \textbf{statistical offices}, the results confirm that RAM, resolution and processor characteristics explain most of the price variation, so they are the main candidates for quality adjustment in a laptop price index.
+
+\subsection{Further research}
+
+As \citet{rosen1974} points out, hedonic coefficients describe the market equilibrium and cannot be read directly as consumer willingness to pay or as production costs. Our data are a single cross-section from around 2017--2018, so the implicit prices may have changed since then, as \citet{berndt2001} show for earlier periods. \Cref{sec:limits} lists the other limits: the functional form, heteroskedasticity and small groups of laptops. Future research could use more recent data from the Ukrainian market, add benchmark scores as \citet{chwelos2003} suggests, collect more data for small segments such as Netbook and Workstation, and use logs of RAM and storage, which fit our data better. \Cref{sec:inter} already shows that the weight effect differs by laptop type, and separate models for each segment could test this for screen size too.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{References}
+\markboth{References}{}
+
+\bibitem[Baker(1997)]{baker1997}
+Baker, T. (1997). Quality-adjusted price indexes for portable computers. \textit{Applied Economics}, 29(9), 1115--1123.
+
+\bibitem[Berndt et~al.(1995)Berndt, Griliches, and Rappaport]{berndt1995}
+Berndt, E.~R., Griliches, Z., \& Rappaport, N.~J. (1995). Econometric estimates of price indexes for personal computers in the 1990's. \textit{Journal of Econometrics}, 68(1), 243--268.
+
+\bibitem[Berndt and Rappaport(2001)]{berndt2001}
+Berndt, E.~R., \& Rappaport, N.~J. (2001). Price and quality of desktop and mobile personal computers: A quarter-century historical overview. \textit{American Economic Review}, 91(2), 268--273.
+
+\bibitem[Chwelos(2003)]{chwelos2003}
+Chwelos, P. (2003). Approaches to performance measurement in hedonic analysis: Price indexes for laptop computers in the 1990's. \textit{Economics of Innovation and New Technology}, 12(3), 199--224.
+
+\bibitem[Court(1939)]{court1939}
+Court, A.~T. (1939). Hedonic price indexes with automotive examples. In \textit{The Dynamics of Automobile Demand} (pp. 99--117). General Motors Corporation.
+
+\bibitem[Griliches(1961)]{griliches1961}
+Griliches, Z. (1961). Hedonic price indexes for automobiles: An econometric analysis of quality change. In \textit{The Price Statistics of the Federal Government} (pp. 173--196). National Bureau of Economic Research.
+
+\bibitem[Halvorsen and Palmquist(1980)]{halvorsen1980}
+Halvorsen, R., \& Palmquist, R. (1980). The interpretation of dummy variables in semilogarithmic equations. \textit{American Economic Review}, 70(3), 474--475.
+
+\bibitem[Lancaster(1966)]{lancaster1966}
+Lancaster, K.~J. (1966). A new approach to consumer theory. \textit{Journal of Political Economy}, 74(2), 132--157.
+
+\bibitem[Pakes(2003)]{pakes2003}
+Pakes, A. (2003). A reconsideration of hedonic price indexes with an application to PC's. \textit{American Economic Review}, 93(5), 1578--1596.
+
+\bibitem[Rosen(1974)]{rosen1974}
+Rosen, S. (1974). Hedonic prices and implicit markets: Product differentiation in pure competition. \textit{Journal of Political Economy}, 82(1), 34--55.
+
+\bibitem[Shkolnyi(2021)]{shkolnyi2021}
+Shkolnyi, M. (2021). \textit{Estimation of hedonic pricing model for the Ukrainian market of laptops} (Master's thesis). Kyiv School of Economics.
+
+\bibitem[{\c S}ent{\"u}rk and Erdem(2010)]{senturk2010}
+{\c S}ent{\"u}rk, {\.I}., \& Erdem, C. (2010). Factors affecting the notebook computer prices in Turkey: A hedonic analysis. \textit{The Empirical Economics Letters}, 9(6).
+
+\end{thebibliography}
+
+% =====================================================================
+\clearpage
+\appendix
+\section{Additional tables}
+\label{app:tables}
+
+\subsection{Full model with $t$-statistics and robust standard errors}
+
+\Cref{tab:hc3full} shows all coefficients of the full model with usual and HC3 standard errors, $t$-statistics and $p$-values. It is estimated without the single laptop with leverage 1 ($N = 1{,}274$), so the Samsung CPU dummy is not in the table. All other coefficients are the same as in \cref{tab:ols}.
+
+\begin{table}[H]
+\centering\small
+\begin{threeparttable}
+\caption{Full model with usual and HC3 standard errors, $t$-statistics and $p$-values ($N = 1{,}274$)}
+\label{tab:hc3full}
+\begin{tabular}{@{}lrrrlrrl@{}}
+\toprule
+\hdr & & \multicolumn{3}{c}{Usual OLS} & \multicolumn{3}{c}{Robust (HC3)} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+\hdr Coefficient & Estimate & SE & $t$ & $p$-value & SE & $t$ & $p$-value \\
+\midrule
+Constant & 5.9709 & 0.1718 & 34.75 & \lt 0.001 & 0.1888 & 31.62 & \lt 0.001\\
+RAM (GB) & 0.0386 & 0.0024 & 16.08 & \lt 0.001 & 0.0043 & 8.88 & \lt 0.001\\
+Screen diagonal (inches) & $-$0.0411 & 0.0130 & $-$3.17 & 0.002 & 0.0143 & $-$2.87 & 0.004\\
+Weight (kg) & 0.0720 & 0.0286 & 2.51 & 0.012 & 0.0336 & 2.14 & 0.032\\
+Screen width (100 px) & 0.0194 & 0.0021 & 9.04 & \lt 0.001 & 0.0026 & 7.50 & \lt 0.001\\
+CPU frequency (GHz) & 0.2775 & 0.0204 & 13.63 & \lt 0.001 & 0.0227 & 12.24 & \lt 0.001\\
+Primary storage (1,000 GB) & 0.0492 & 0.0404 & 1.22 & 0.224 & 0.0441 & 1.12 & 0.264\\
+IPS panel & 0.0422 & 0.0213 & 1.99 & 0.047 & 0.0232 & 1.82 & 0.068\\
+Touchscreen & $-$0.0388 & 0.0406 & $-$0.96 & 0.339 & 0.0458 & $-$0.85 & 0.397\\
+CPU: AMD & $-$0.3930 & 0.0495 & $-$7.93 & \lt 0.001 & 0.0434 & $-$9.06 & \lt 0.001\\
+GPU: Nvidia & 0.0490 & 0.0276 & 1.77 & 0.076 & 0.0277 & 1.77 & 0.077\\
+GPU: AMD & $-$0.0188 & 0.0330 & $-$0.57 & 0.569 & 0.0294 & $-$0.64 & 0.523\\
+Storage: HDD & $-$0.2799 & 0.0361 & $-$7.75 & \lt 0.001 & 0.0406 & $-$6.89 & \lt 0.001\\
+Storage: Flash & $-$0.4746 & 0.0444 & $-$10.68 & \lt 0.001 & 0.0579 & $-$8.20 & \lt 0.001\\
+Storage: Hybrid & $-$0.1128 & 0.1079 & $-$1.05 & 0.296 & 0.1026 & $-$1.10 & 0.272\\
+Type: Gaming & 0.1370 & 0.0390 & 3.51 & \lt 0.001 & 0.0410 & 3.34 & \lt 0.001\\
+Type: Ultrabook & 0.3604 & 0.0316 & 11.40 & \lt 0.001 & 0.0350 & 10.30 & \lt 0.001\\
+Type: 2 in 1 Convertible & 0.2949 & 0.0495 & 5.96 & \lt 0.001 & 0.0569 & 5.18 & \lt 0.001\\
+Type: Workstation & 0.5739 & 0.0587 & 9.78 & \lt 0.001 & 0.0596 & 9.63 & \lt 0.001\\
+Type: Netbook & $-$0.0701 & 0.0695 & $-$1.01 & 0.313 & 0.1045 & $-$0.67 & 0.502\\
+Brand: Lenovo & $-$0.0674 & 0.0266 & $-$2.53 & 0.012 & 0.0253 & $-$2.66 & 0.008\\
+Brand: HP & 0.0768 & 0.0263 & 2.92 & 0.004 & 0.0274 & 2.80 & 0.005\\
+Brand: Asus & $-$0.0679 & 0.0318 & $-$2.14 & 0.033 & 0.0304 & $-$2.24 & 0.026\\
+Brand: Acer & $-$0.1943 & 0.0364 & $-$5.34 & \lt 0.001 & 0.0334 & $-$5.81 & \lt 0.001\\
+Brand: MSI & 0.0784 & 0.0516 & 1.52 & 0.129 & 0.0423 & 1.86 & 0.064\\
+Brand: Other & $-$0.1026 & 0.0470 & $-$2.18 & 0.029 & 0.0625 & $-$1.64 & 0.101\\
+Brand: Toshiba & 0.1499 & 0.0479 & 3.13 & 0.002 & 0.0408 & 3.67 & \lt 0.001\\
+Brand: Apple & 0.2438 & 0.0730 & 3.34 & \lt 0.001 & 0.0745 & 3.28 & 0.001\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Dependent variable: $\ln(\text{Price})$. Reference categories as in \cref{tab:ols}. The storage coefficient is shown per 1,000 GB.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Categorical variables}
+
+\Cref{tab:cat} shows how many laptops fall into each category. Together with \cref{tab:desc} and \cref{fig:corr}, it gives descriptive statistics for all variables in the models. The first category in each group is the reference level in the regressions.
+
+\begin{table}[H]
+\centering\small
+\caption{Frequencies of the categorical variables ($N = 1{,}275$)}
+\label{tab:cat}
+\begin{tabular}{@{}llrr@{\hspace{3em}}llrr@{}}
+\toprule
+\hdr Variable & Category & $n$ & \% & Variable & Category & $n$ & \% \\
+\midrule
+Laptop type & Notebook & 707 & 55.5 & Brand group & Dell & 291 & 22.8 \\
+ & Gaming & 205 & 16.1 & & Lenovo & 289 & 22.7 \\
+ & Ultrabook & 194 & 15.2 & & HP & 268 & 21.0 \\
+ & 2 in 1 Convertible & 117 & 9.2 & & Asus & 152 & 11.9 \\
+ & Workstation & 29 & 2.3 & & Acer & 101 & 7.9 \\
+ & Netbook & 23 & 1.8 & & MSI & 54 & 4.2 \\
+\cmidrule(r){1-4}
+CPU brand & Intel & 1214 & 95.2 & & Other & 51 & 4.0 \\
+ & AMD & 60 & 4.7 & & Toshiba & 48 & 3.8 \\
+ & Samsung & 1 & 0.1 & & Apple & 21 & 1.6 \\
+\cmidrule(r){1-4}\cmidrule(l){5-8}
+GPU brand & Intel & 704 & 55.2 & Operating system & Windows 10 & 1048 & 82.2 \\
+ & Nvidia & 396 & 31.1 & & No OS & 66 & 5.2 \\
+ & AMD & 174 & 13.6 & & Linux & 58 & 4.5 \\
+ & ARM & 1 & 0.1 & & Windows 7 & 45 & 3.5 \\
+\cmidrule(r){1-4}
+Storage type & SSD & 837 & 65.6 & & Chrome OS & 27 & 2.1 \\
+ & HDD & 359 & 28.2 & & macOS & 21 & 1.6 \\
+ & Flash Storage & 71 & 5.6 & & Windows 10 S & 8 & 0.6 \\
+ & Hybrid & 8 & 0.6 & & Android & 2 & 0.2 \\
+\cmidrule(r){1-4}\cmidrule(l){5-8}
+IPS panel & No & 918 & 72.0 & Touchscreen & No & 1087 & 85.3 \\
+ & Yes & 357 & 28.0 & & Yes & 188 & 14.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Operating system is not in the models. ``Other'' combines 11 brands with fewer than 10 laptops each.
+
+\subsection*{Reproducibility}
+{\sloppy
+All results, tables and figures in this report come from the R script \var{analysis.R} in the project repository. It contains the code of \var{main\_report.Rmd} and the files in the folder \var{sections/}, in the same order. The data file is \var{data/laptop\_prices.csv}. Random numbers in the simulation use \var{set.seed(2026)}.\par}
+
+
+
+% =====================================================================
+\clearpage
+\section{AI use disclosure}
+\label{app:ai}
+
+The team used AI tools for parts of the code, text editing and the presentation. \Cref{tab:ai} lists, for each team member, what AI was used for and what is the member's own work. The full prompt log for Module 2 follows the table.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{AI use by team member}
+\label{tab:ai}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.5cm}L>{\raggedright\arraybackslash}p{2.8cm}@{}}
+\toprule
+\hdr Team member & Report section & Tool & What AI was used for & Own work \\
+\midrule
+Yelyzaveta Sholomova & Introduction, Literature Review, Hypotheses, Conclusion & Not stated & Editing the text, grammar, help with references, checking that the section matches the other parts & Text and content of the sections \\
+Mariia Karas & Data (Module 2) & Claude Opus 5 & R code for data cleaning and descriptive statistics, design of the ``Data Cleaning'' slide, draft of the speaker notes (full log in \cref{app:ai-m2}) & Text of the Data section, written in her own words \\
+Volodymyr Komzol & Exploratory Data Analysis (Module 3) & Not stated & Code templates and ggplot syntax & All analysis, interpretations and variable decisions \\
+Vladyslav Yakovliev & Methodology and Results (Module 4) & Not stated & Troubleshooting and formatting R code for the nested OLS models, the modelsummary table (custom F-statistics, layout, ScreenW rescaling), nested F-tests and Type II ANOVA; fixing LaTeX and Markdown rendering; explaining the differences between hypothesis tests; a temporary draft summary for team handoff; review of his own drafts for econometric accuracy, terminology and grammar & Methodology and Results drafts \\
+Anastasiia Perunova & Diagnostics, robustness and Limitations (Module 5) & Not stated & Draft R code for RESET, Breusch-Pagan and White tests, HC3 robust standard errors, VIF, Cook's distance, the interaction model \var{m4\_inter} and the price simulation; first draft of the Diagnostics and Limitations text & Final Diagnostics and Limitations text, rewritten by her \\
+Oleh Verbivskyi & Report assembly, presentation & Claude Opus 5.5 & Drafting the presentation slides from the numbers in the knitted report and editing the Canva deck; re-drawing the scatter plots and box plots for the EDA slides from Volodymyr's code with larger fonts and the deck colours (the data and the analysis did not change); laying out the Module 5 slides from Anastasiia's figures and plan; drafting speaker notes; compiling this appendix & Structure of the report, review of the slides against the report \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Module 2: Data cleaning and descriptive statistics (Mariia Karas)}
+\label{app:ai-m2}
+
+\textbf{Tool:} Claude Opus 5.
+
+\textbf{Used for:} R code in \texttt{sections/01\_data\_cleaning.Rmd},
+the design of the ``Data Cleaning'' slide, and a draft of the speaker
+notes.
+
+\textbf{Not generated by AI:} the text of the Data section, which was
+written by the author in her own words. The AI only added the tables and
+the inline R code that inserts the numbers into the text.
+
+\textbf{Prompt 1.} Here are the project README, the team plan and the
+template 01\_data\_cleaning.Rmd. Write the R code for my module (Module
+2): load the data, check data quality (missing values, duplicates, input
+errors, category coding), find and handle outliers, create ln\_price and
+factors, build df\_clean, and make a table of descriptive statistics
+(mean, sd, median, min, max) with a classification of variable types.
+Follow the repository rules (chunk prefix m2-, object prefix clean\_, no
+library(), data path via here::here).
+
+\textbf{Response 1 (code).}
+
+{\footnotesize
+\begin{verbatim}
+# m2-load
+df_raw <- read.csv(here::here("data", "laptop_prices.csv"))
+
+# m2-quality
+clean_n_na <- sum(is.na(df_raw))
+clean_n_empty <- sum(df_raw == "", na.rm = TRUE)
+clean_n_dup <- sum(duplicated(df_raw))
+
+# m2-ranges: table of checks for impossible values
+# (price/RAM <= 0, Inches outside 10-20, Weight outside 0.5-5,
+#  ScreenW < ScreenH, CPU_freq outside 0.5-4.5)
+
+# m2-outliers
+clean_iqr_flag <- function(x) {
+  q <- quantile(x, c(0.25, 0.75)); iqr <- q[2] - q[1]
+  x < q[1] - 1.5 * iqr | x > q[2] + 1.5 * iqr
+}
+
+# m2-clean
+df_clean <- df_raw |>
+  mutate(
+    ln_price = log(Price_euros),
+    OS = ifelse(OS == "Mac OS X", "macOS", OS),
+    across(c(Touchscreen, IPSpanel, RetinaDisplay), ~ factor(.x)),
+    across(c(Company, TypeName, OS, CPU_company, GPU_company,
+             PrimaryStorageType, SecondaryStorageType),
+           ~ forcats::fct_infreq(factor(.x))),
+    Company_grp = forcats::fct_infreq(
+      forcats::fct_lump_min(Company, min = 10, other_level = "Other")),
+    price_outlier = clean_iqr_flag(ln_price)
+  ) |>
+  distinct()
+
+# m2-types: table of variable types and roles (knitr::kable)
+# m2-descriptives: N, mean, SD, median, min, max of numeric variables,
+# and shares of IPS panel / touchscreen / Retina display (knitr::kable)
+\end{verbatim}
+}
+
+The AI also added inline R code to the Data section, so that all numbers
+are filled in automatically when the report is knitted.
+
+\textbf{Prompt 2.} Explain why Company\_grp and price\_outlier were
+created.
+
+\textbf{Response 2.} Company\_grp groups brands with fewer than 10
+laptops into ``Other'', so that brand dummies are not estimated from
+2--3 laptops. price\_outlier flags IQR outliers without deleting them,
+so the models can be re-estimated without them as a robustness check:
+
+{\footnotesize
+\begin{verbatim}
+lm(ln_price ~ Ram + Inches + Weight + ScreenW, data = filter(df_clean, !price_outlier))
+\end{verbatim}
+}
+
+\textbf{Prompt 3.} Why should library(tidyverse) not be written inside
+my file?
+
+\textbf{Response 3.} All packages are loaded once in main\_report.Rmd,
+so the report has one list of packages and knits from scratch. Loading
+packages in the middle of the report can change which function is used
+when two packages have functions with the same name (for example
+car::recode() and dplyr::recode()).
+
+\textbf{Prompt 4.} A teammate commented that GPU brand, storage size and
+storage type are missing from the table ``Types and roles of the main
+variables'', although Models 2 and 3 use them. Add them.
+
+\textbf{Response 4.} The AI added three rows to the m2-types chunk
+(GPU\_company: categorical, control; PrimaryStorage: discrete numeric,
+control; PrimaryStorageType: categorical, control) and the words ``GPU
+brand, storage size and storage type'' to the list of controls in the
+text.
+
+\textbf{Prompt 5.} Make my slide for the presentation in the same
+minimalist style as the team's deck, and check that it matches the final
+report.
+
+\textbf{Response 5.} The AI designed the ``Data Cleaning'' slide (four
+blocks: Checks, Recoding, Outliers, Variables), using the numbers from
+Section 3 of the report (28 price outliers by the IQR rule and 1 after
+the log; Mac OS X (8) and macOS (13) merged; 11 small brands grouped as
+``Other''; 26 variables in df\_clean). It also checked the slide and the
+speaker notes against the report and pointed out that Table 3 in the
+report needed to be updated with the three new control variables.
+
+\textbf{Prompt 6.} Write speaker notes for my two slides (Data and Data
+Cleaning), about 2.5 minutes in total.
+
+\textbf{Response 6.} The AI wrote a draft of the speaker notes in
+English, based on Section 3 of the report.
+
+\end{document}

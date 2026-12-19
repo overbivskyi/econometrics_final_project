@@ -113,22 +113,24 @@ The cleaned dataset `df_clean` has `r nrow(df_clean)` laptops and `r ncol(df_cle
 ```{r m2-types}
 clean_type_vars <- c("Price_euros", "ln_price", "Ram", "Inches", "Weight", "ScreenW",
                      "CPU_freq", "Company_grp", "CPU_company", "TypeName",
-                     "IPSpanel", "Touchscreen")
+                     "IPSpanel", "Touchscreen", "GPU_company", "PrimaryStorage",
+                     "PrimaryStorageType")
 clean_types <- data.frame(
   Variable = clean_type_vars,
   R_class = sapply(df_clean[clean_type_vars], function(x) class(x)[1]),
   Type = c("Continuous", "Continuous", "Discrete numeric", "Continuous", "Continuous",
            "Discrete numeric", "Continuous", "Categorical", "Categorical", "Categorical",
-           "Binary", "Binary"),
+           "Binary", "Binary", "Categorical", "Discrete numeric", "Categorical"),
   Role = c("Dependent (levels)", "Dependent (log)", "Main regressor", "Main regressor",
            "Main regressor", "Main regressor", "Control", "Control (brand)",
            "Control (CPU brand)", "Control (segment)", "Control (screen quality)",
-           "Control (screen quality)")
+           "Control (screen quality)", "Control (GPU brand)", "Control (storage size)",
+           "Control (storage type)")
 )
 knitr::kable(clean_types, row.names = FALSE, caption = "Types and roles of the main variables")
 ```
 
-The dependent variable is price, used in logs (`ln_price`). The four main regressors are RAM, screen diagonal, weight and screen width in pixels. RAM and screen width are numeric but take only a few typical values (for example 4, 8 or 16 GB, and 1366 or 1920 pixels). The control variables are brand, CPU brand and frequency, laptop type and screen quality (IPS panel, touchscreen); they are included to reduce omitted variable bias.
+The dependent variable is price, used in logs (`ln_price`). The four main regressors are RAM, screen diagonal, weight and screen width in pixels. RAM and screen width are numeric but take only a few typical values (for example 4, 8 or 16 GB, and 1366 or 1920 pixels). The control variables are brand, CPU brand and frequency, GPU brand, storage size and storage type, laptop type and screen quality (IPS panel, touchscreen); they are included to reduce omitted variable bias. Storage size (`PrimaryStorage`, in GB) is numeric but takes only a few typical values (for example 128, 256 or 512 GB).
 
 ## Descriptive statistics
 

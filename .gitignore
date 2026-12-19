@@ -14,3 +14,12 @@
 # macOS and Windows system files
 .DS_Store
 Thumbs.db
+
+# LaTeX build files (keep report/main.tex and report/main.pdf)
+*.log
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
